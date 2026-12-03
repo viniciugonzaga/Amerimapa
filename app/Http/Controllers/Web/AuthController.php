@@ -84,7 +84,7 @@ class AuthController extends Controller
             'email' => mb_strtolower(trim($data['email'])),
             'password_hash' => $data['password'],
             'role' => User::STUDENT,
-            'avatar' => ['menina', 'menino'][random_int(0, 1)],
+            'avatar' => User::randomAvatar(),
         ]);
         PlayerPreference::query()->create(['player_id' => $user->id] + PlayerPreference::DEFAULTS);
 

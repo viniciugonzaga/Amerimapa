@@ -9,10 +9,10 @@
       <p style="font-size:1.15rem" class="bold muted">Vamos explorar a América hoje?</p>
       <div class="row wrap">
         <a class="btn btn-primary" href="{{ route('activities') }}"><x-icon name="clipboard" /> Ver atividades</a>
-        <a class="btn btn-outline" href="{{ route('explore') }}"><x-icon name="compass" /> Explorar o mapa</a>
+        <a class="btn btn-outline" href="{{ route('explore') }}"><x-icon name="bulb" /> Curiosidades</a>
       </div>
     </div>
-    <img class="art" src="{{ asset('images/ilustracao-explorar.png') }}" alt="Menina explorando o mapa da América" style="width:300px;border-radius:16px">
+    <img class="art illus" src="{{ asset('images/ilustracoes/menina-explorando.png') }}" alt="Menina explorando o mapa da América" style="width:320px">
   </section>
 
   <div class="grid g-main">
@@ -26,9 +26,12 @@
             <p class="muted">{{ $m->description }}</p>
             <div class="meta"><span><x-icon name="clock" /> {{ $m->estimated_minutes }} min</span><span><x-icon name="star" /> +{{ $m->reward_points }} pontos</span><span><x-icon name="help" /> {{ $m->questions_count }} perguntas</span></div>
           </div>
-          <img src="{{ asset('images/ilustracao-missao.png') }}" alt="" style="width:110px;border-radius:14px">
+          <img class="thumb-map" src="{{ asset('images/imagem_mapa.png') }}" alt="">
         </div>
-        <a class="btn btn-green btn-block btn-lg" style="margin-top:16px" href="{{ route('play', ['atividade' => $m->id]) }}"><x-icon name="play" class="fill" /> Começar atividade <x-icon name="arrow-right" /></a>
+        <div class="row" style="margin-top:16px">
+          <a class="btn btn-outline btn-lg" href="{{ route('play', ['atividade' => $m->id, 'modo' => \App\Models\GameMode::byCode('TRAINING')?->id]) }}"><x-icon name="refresh" /> Treinar</a>
+          <a class="btn btn-green btn-lg grow" href="{{ route('play', ['atividade' => $m->id, 'modo' => \App\Models\GameMode::byCode('CHALLENGE')?->id]) }}"><x-icon name="play" class="fill" /> Começar atividade <x-icon name="arrow-right" /></a>
+        </div>
       @else
         <p class="muted" style="margin-top:10px">Nenhuma atividade disponível ainda. Que tal explorar o mapa?</p>
       @endif

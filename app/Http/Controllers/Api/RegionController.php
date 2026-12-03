@@ -83,14 +83,20 @@ class RegionController extends ApiController
         return $this->noContent();
     }
 
-    /** Modo Exploração pela tela: registra a região como conhecida e devolve as informações. */
+    /** Modo Curiosidades pela tela: registra a região como conhecida e devolve as informações. */
     public function explore(Request $request, int $id, AchievementService $achievements)
     {
         $region = $this->find($id);
         $actor = $this->actor($request);
         $new = $actor->isPlayer() ? $achievements->markExplored($actor->player, $region) : [];
 
-        return $this->ok(['region' => $region->toApi() + ['parentName' => $region->parent?->name], 'newAchievements' => $new]);
+        return $this->ok(['region' => $region->toInfo(), 'newAchievements' => $new]);
+    }
+
+    /** Ficha com curiosidades (modo Curiosidades). */
+    public function info(int $id)
+    {
+        return $this->ok($this->find($id)->toInfo());
     }
 
     private function rules(bool $creating, ?int $id = null): array
@@ -102,7 +108,8 @@ class RegionController extends ApiController
             'type' => [$req, Rule::in(MapRegion::TYPES)],
             'hardwarePin' => ['sometimes', 'nullable', 'regex:/^[A-Za-z0-9:_-]{1,20}$/', Rule::unique('map_regions', 'hardware_pin')->ignore($id)],
             'parentId' => 'sometimes|nullable|integer|exists:map_regions,id',
-            'isoCode' => ['sometimes', 'nullable', 'string', 'size:3', Rule::unique('map_regions', 'iso_code')->ignore($id)],
+            'isoCode' => ['sometimes', 'nullable', 'string', 'max:8', Rule::unique('map_regions', 'iso_code')->ignore($id)],
+            'abbreviation' => 'sometimes|nullable|string|max:8',
             'capital' => 'sometimes|nullable|string|max:120',
             'language' => 'sometimes|nullable|string|max:120',
             'shortDescription' => 'sometimes|nullable|string|max:255',

@@ -6,6 +6,7 @@ use App\Http\Middleware\AuthenticateDevice;
 use App\Http\Middleware\EnsurePlayerOrGuest;
 use App\Http\Middleware\EnsureRole;
 use App\Http\Middleware\RequireStaff;
+use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Application;
@@ -25,6 +26,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->append(SecurityHeaders::class);
         $middleware->alias([
             'api.auth' => AuthenticateApi::class,
             'api.staff' => RequireStaff::class,

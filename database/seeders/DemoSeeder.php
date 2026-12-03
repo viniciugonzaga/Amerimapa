@@ -36,10 +36,10 @@ class DemoSeeder extends Seeder
         mt_srand(2026);
 
         User::query()->updateOrCreate(['email' => config('amerimapa.seed_admin_email')], [
-            'name' => 'Administração AmeriMapa', 'role' => User::ADMIN, 'password_hash' => config('amerimapa.seed_admin_password'), 'avatar' => 'estrela',
+            'name' => 'Administração AmeriMapa', 'role' => User::ADMIN, 'password_hash' => config('amerimapa.seed_admin_password'), 'avatar' => 'professor-1',
         ]);
         $teacher = User::query()->updateOrCreate(['email' => 'mariana@amerimapa.com'], [
-            'name' => 'Mariana Rigueiro', 'nickname' => 'Prof. Mariana', 'role' => User::TEACHER, 'password_hash' => self::PASSWORD, 'avatar' => 'professora',
+            'name' => 'Mariana Rigueiro', 'nickname' => 'Prof. Mariana', 'role' => User::TEACHER, 'password_hash' => self::PASSWORD, 'avatar' => 'professora-1',
         ]);
 
         $classes = [];
@@ -50,7 +50,7 @@ class DemoSeeder extends Seeder
         // Alunos
         $sofia = User::query()->updateOrCreate(['email' => 'sofia@amerimapa.com'], [
             'name' => 'Sofia Almeida', 'nickname' => 'Sofia', 'role' => User::STUDENT, 'password_hash' => self::PASSWORD,
-            'avatar' => 'menina', 'school_class_id' => $classes[1][0]->id,
+            'avatar' => 'menina-1', 'school_class_id' => $classes[1][0]->id,
         ]);
         PlayerPreference::query()->updateOrCreate(['player_id' => $sofia->id], PlayerPreference::DEFAULTS);
 
@@ -62,13 +62,14 @@ class DemoSeeder extends Seeder
                 $email = 'aluno'.($n + 1).'@amerimapa.com';
                 $students[] = User::query()->updateOrCreate(['email' => $email], [
                     'name' => $name, 'role' => User::STUDENT, 'password_hash' => self::PASSWORD,
-                    'avatar' => $n % 2 === 0 ? 'menino' : 'menina', 'school_class_id' => $class->id,
+                    'avatar' => ($n % 2 === 0 ? 'menino-' : 'menina-').(intdiv($n, 2) % 3 + 1), 'school_class_id' => $class->id,
                 ]);
             }
         }
 
         // Atividades criadas pela professora para turmas específicas
-        $quiz = GameMode::byCode('QUIZ');
+        $quiz = GameMode::byCode('CHALLENGE'); // Competição
+        $training = GameMode::byCode('TRAINING');
         $sa = MapRegion::query()->where('name', 'América do Sul')->first();
         $extra = Activity::query()->updateOrCreate(['title' => 'Vizinhos do Brasil', 'school_class_id' => $classes[1][0]->id], [
             'description' => 'Quais países fazem fronteira com o Brasil?', 'phase_id' => $sa->questions()->first()?->phase_id ?? 2,
@@ -92,7 +93,9 @@ class DemoSeeder extends Seeder
             $this->simulate($sofia, $general[$idx % $general->count()], $quiz, $daysAgo, 0.75 + (6 - $daysAgo) * 0.03);
         }
         $this->simulate($sofia, $extra, $quiz, 1, 0.9);
-        $this->simulate($sofia, $general[1], GameMode::byCode('CHALLENGE'), 0, 1.0);
+        $this->simulate($sofia, $general[1], $quiz, 0, 1.0);
+        $this->simulate($sofia, $general[4], $training, 2, 0.8);
+        $this->simulate($sofia, $general[4], $training, 0, 0.9);
 
         foreach ($students as $i => $student) {
             $skill = 0.35 + (mt_rand(0, 55) / 100);

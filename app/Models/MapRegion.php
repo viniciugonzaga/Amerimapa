@@ -11,7 +11,7 @@ class MapRegion extends Model
 {
     public const TYPES = ['REGION', 'COUNTRY', 'STATE'];
 
-    protected $fillable = ['name', 'hardware_pin', 'type', 'parent_id', 'iso_code', 'capital', 'language', 'short_description', 'info'];
+    protected $fillable = ['name', 'hardware_pin', 'type', 'parent_id', 'iso_code', 'abbreviation', 'capital', 'language', 'short_description', 'info'];
 
     public function parent(): BelongsTo
     {
@@ -21,6 +21,36 @@ class MapRegion extends Model
     public function children(): HasMany
     {
         return $this->hasMany(self::class, 'parent_id');
+    }
+
+    public function curiosities(): HasMany
+    {
+        return $this->hasMany(RegionCuriosity::class, 'region_id')->orderBy('sort_order');
+    }
+
+    /** Nomes dos ancestrais, do mais próximo ao mais distante (ex.: Região Nordeste, Brasil, América do Sul). */
+    public function ancestorNames(): array
+    {
+        return self::query()->whereIn('id', $this->ancestorIds())->get()
+            ->sortBy(fn ($r) => array_search($r->id, $this->ancestorIds(), true))->pluck('name')->values()->all();
+    }
+
+    /** Ficha usada pelo modo Curiosidades, pelo Treino e pelo ESP32. */
+    public function toInfo(): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'type' => $this->type,
+            'isoCode' => $this->iso_code,
+            'abbreviation' => $this->abbreviation,
+            'capital' => $this->capital,
+            'language' => $this->language,
+            'shortDescription' => $this->short_description,
+            'info' => $this->info,
+            'path' => $this->ancestorNames(),
+            'curiosities' => $this->curiosities()->pluck('text')->all(),
+        ];
     }
 
     public function questions(): HasMany
@@ -70,6 +100,7 @@ class MapRegion extends Model
             'type' => $this->type,
             'parentId' => $this->parent_id,
             'isoCode' => $this->iso_code,
+            'abbreviation' => $this->abbreviation,
             'capital' => $this->capital,
             'language' => $this->language,
             'shortDescription' => $this->short_description,

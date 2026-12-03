@@ -12,7 +12,8 @@ class Achievement extends Model
         'TOTAL_POINTS' => 'Pontos acumulados',
         'BEST_STREAK' => 'Acertos seguidos',
         'COUNTRIES_EXPLORED' => 'Países explorados',
-        'REGIONS_EXPLORED' => 'Regiões conhecidas',
+        'REGIONS_EXPLORED' => 'Regiões das Américas conhecidas',
+        'STATES_EXPLORED' => 'Estados do Brasil explorados',
         'PHASES_COMPLETED' => 'Fases concluídas',
     ];
 

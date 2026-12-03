@@ -19,7 +19,7 @@ return new class extends Migration
             $table->string('email', 255)->unique();
             $table->string('password_hash', 255);
             $table->enum('role', ['STUDENT', 'TEACHER', 'ADMIN'])->default('STUDENT');
-            $table->string('avatar', 40)->default('sol');
+            $table->string('avatar', 40)->default('menino-1');
             $table->rememberToken();
             $table->timestamp('last_login_at')->nullable();
             $table->timestamp('created_at')->useCurrent();

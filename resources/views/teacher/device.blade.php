@@ -6,7 +6,7 @@
         'device.online' => ['Mapa conectado', 'green'], 'device.offline' => ['Mapa desconectado', 'red'],
         'device.sensor_error' => ['Falha de sensor', 'red'], 'device.bound' => ['Vinculado a partida', ''],
         'device.unbound' => ['Desvinculado', 'gray'], 'touch.unbound' => ['Toque livre', 'yellow'],
-        'touch.rejected' => ['Toque rejeitado', 'orange'], 'region.explored' => ['Exploração', 'green'],
+        'touch.rejected' => ['Toque rejeitado', 'orange'], 'region.explored' => ['Curiosidade', 'green'],
         'answer.evaluated' => ['Resposta avaliada', 'purple'], 'match.finished' => ['Partida concluída', 'green'],
     ];
 @endphp

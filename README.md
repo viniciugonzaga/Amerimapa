@@ -1,6 +1,18 @@
 # 🌎 AmeriMapa
 
 Jogo educacional de geografia em que um **mapa tátil das Américas** (ESP32 + sensores capacitivos MPR121 + DFPlayer) é o controle do jogo.
+Cobre as **3 regiões e os 35 países das Américas** e o **Brasil detalhado: 5 regiões e 27 unidades federativas**, com capitais e curiosidades.
+
+**Dois perfis, telas diferentes:** o **aluno** joga (Início, Atividade, Progresso, Conquistas, Perfil) e o **professor** acompanha e gerencia (painel com turmas, atividades, perguntas, regiões/pinos, desempenho, relatórios e dispositivo IoT).
+
+**Três modos de jogo:**
+| Modo | Como funciona |
+|---|---|
+| **Treino** | perguntas de fácil a difícil, sem cronômetro, tentativas livres, sem pontuação competitiva e com uma curiosidade a cada resposta |
+| **Competição** | perguntas de fácil a difícil, 30 s por pergunta, 2 tentativas, 10/20/30 pontos + bônus de velocidade e de sequência, vale ranking |
+| **Curiosidades** | sem perguntas: toque em qualquer país ou estado (no mapa tátil ou na tela) e descubra capital, idioma e curiosidades |
+
+O professor ainda tem o **Modo Sala de Aula** (competição projetada para a turma toda).
 Este repositório junta tudo em **um único projeto Laravel**:
 
 - a **API REST** do repositório do Matheus (`amerimapa-api`, Node/Express/Prisma) portada para Laravel, com **o mesmo contrato** (`/api/v1`, mesmos endpoints, mesmos códigos de erro, mesmos pinos do hardware) — o firmware do ESP32 não muda;
@@ -83,7 +95,7 @@ O simulador usa exatamente o mesmo serviço dos endpoints `POST /hardware/heartb
 php vendor/bin/phpunit
 ```
 
-12 testes (pontuação, tentativas, fase bloqueada, fluxo completo da partida, toque do ESP32, mapa offline, permissões, renderização de todas as telas).
+14 testes (pontuação, tentativas, dificuldade, Treino sem pontos, Curiosidades, estados do Brasil e seus pinos, fase bloqueada, fluxo completo da partida, toque do ESP32, mapa offline, permissões, notificações, esqueci a senha e renderização de todas as telas).
 
 ---
 
@@ -91,14 +103,15 @@ php vendor/bin/phpunit
 
 **Entrada:** login/landing (a aba Aluno/Professor é conferida no login, lembrar-me, criar conta, jogar como visitante), cadastro, esqueci a senha (o pedido aparece nas notificações do professor da turma), termos, privacidade, suporte, documentação da API (`/docs/api`).
 
-**Aluno** (navegação inferior: Início · Atividade · Progresso · Conquistas · Perfil):
+**Aluno** (navegação inferior: Início · Atividade · Progresso · Conquistas · Perfil). Em **Atividade** o aluno escolhe o modo (Treino, Competição ou Curiosidades), depois a missão ou a fase e a dificuldade (Todas, Fácil, Médio, Difícil):
 
 | Tela | Rota | O que tem |
 |---|---|---|
 | Início | `/inicio` | saudação, próxima missão, progresso geral, conquistas, últimas partidas |
-| Atividades | `/atividades` | missões (bloqueio por fase — RN11), modos de jogo por fase |
+| Atividade | `/atividades` | os 3 modos de jogo e as missões (Treinar / Competir) |
+| Treino / Competição | `/atividades/treino`, `/atividades/competicao` | escolha da dificuldade, da missão ou da fase (bloqueio por fase — RN11) |
 | Jogar | `/jogar` | pergunta, barra de perguntas, status do mapa físico, mapa SVG clicável com zoom na região, lista acessível, ouvir instruções, cronômetro (Desafio), feedback colorido + voz, pontos |
-| Exploração | `/explorar` | toque em qualquer país (tela ou mapa tátil) e veja capital, idioma e curiosidade |
+| Curiosidades | `/curiosidades` | toque em qualquer país ou estado (tela ou mapa tátil): capital, idioma, caminho (ex.: América do Sul › Brasil › Região Nordeste) e curiosidades; vista Américas/Brasil, "Me surpreenda!" |
 | Resultado | `/partidas/{id}/resultado` | pontos, acertos, sequência, resposta por pergunta, novas conquistas |
 | Progresso | `/progresso` | anel de progresso, atividades concluídas, evolução (7/15/30 dias), "Vamos revisar?", fases |
 | Conquistas | `/conquistas` | 6 emblemas com progresso + ranking da turma |
@@ -117,7 +130,7 @@ php vendor/bin/phpunit
 | RN06 / RN07 / RN17 acerto, erro, feedback | `AnswerFeedback` (mensagem + faixa do DFPlayer + cor do LED) |
 | RN08 pontuação 10/20/30 + bônus | `ScoringPolicy` |
 | RN09 tentativas | `game_modes.max_attempts` (NULL = ilimitado no Treino) |
-| RN11 progressão | `ProgressionPolicy` + `phases.min_unlock_score` |
+| RN11 progressão | `ProgressionPolicy`: fase anterior concluída com `min_unlock_score` pontos ou 60% de acertos |
 | RN12 / RN13 cronômetro e tempo esgotado | `MatchService::resolveExpiredQuestion` (TIMEOUT) |
 | RN14 progresso salvo | a cada resposta (`match_answers`) |
 | RN15 cadastro de perguntas | `questions` + validação |
@@ -125,7 +138,7 @@ php vendor/bin/phpunit
 | RN18 acessibilidade | `player_preferences`, voz (Web Speech), alto contraste, fonte, lista acessível no jogo |
 | RN20 falha de comunicação | heartbeat + `devices.last_seen_at`, eventos `device.offline`, bind recusado com `DEVICE_OFFLINE` |
 | RN21 ranking só com partidas concluídas | `LeaderboardController`, `StatsService::ranking` |
-| RN22 conteúdo expansível | regiões hierárquicas (`parent_id`, tipo `STATE`), atividades montadas pelo professor |
+| RN22 conteúdo expansível | regiões hierárquicas (América › País › Região do Brasil › Estado), curiosidades em `region_curiosities`, atividades montadas pelo professor |
 
 ## 5. Banco de dados
 
@@ -187,14 +200,34 @@ routes/api.php, routes/web.php
 tests/Unit, tests/Feature
 ```
 
+### Hardware
+
+O firmware do ESP32 está em **`hardware/amerimapa_esp32/`** e as ligações, a tabela de pinos e os áudios do cartão microSD em **`hardware/README.md`**.
+São 6 placas MPR121 em dois barramentos I2C (5A–5D e 5E–5F) = 62 áreas: os 35 países (mesmos pinos da API original, 5A:00–5C:10) e os 27 estados (5C:11–5F:01).
+Tocar em um estado também responde às perguntas sobre a região dele, o Brasil e a América do Sul.
+
 ### Imagens
 
-Ficam em `public/images/`: `Amerimapa.png` (logo usado no topo, menu lateral e rodapé), `Amerimapa-icone.png` (ícone da aba), as ilustrações `ilustracao-*.png` e os avatares `avatars/menina.png`, `menino.png`, `professora.png`.
-Elas foram recortadas das telas do protótipo; para trocar por versões em alta resolução basta substituir os arquivos **com o mesmo nome**.
+Ficam em `public/images/`:
+- `Amerimapa.png` (logo, fundo transparente) e `Amerimapa-icone.png` (ícone da aba e do menu do professor);
+- `avatars/` — 12 avatares recortados de `avatares_icon.png` (`menina-1..3`, `menino-1..3`, `professora-1..3`, `professor-1..3`);
+- `imagem_mapa.png` — usada na missão, no "Vamos revisar?" e no modo Curiosidades;
+- `imagem_fundo_cima_footer.png` (e `.svg`) — montanhas e avião de papel no fim das páginas;
+- `ilustracoes/` — ilustrações do protótipo ampliadas (crianças com o mapa tátil, menina explorando, mapa tátil).
+Para trocar qualquer imagem, substitua o arquivo **mantendo o mesmo nome**.
 
 O desenho do mapa (`resources/views/partials/americas-map.blade.php`) foi gerado a partir dos contornos do projeto *mledoze/countries* (licença ODbL).
 
-## 8. Produção
+## 8. Segurança
+
+- Senhas com bcrypt; tokens da API guardados só como hash SHA-256 e com validade (`API_TOKEN_TTL_DAYS`).
+- Perfis separados: rotas do professor exigem `role:staff` (web) e `api.staff` (API); aluno só vê os próprios dados e as atividades da própria turma.
+- Proteção CSRF em todos os formulários, sessão regenerada no login, limite de tentativas no login, cadastro e "esqueci a senha".
+- Cabeçalhos de segurança (CSP sem scripts inline, X-Frame-Options, nosniff, Referrer-Policy).
+- ESP32 autenticado por `X-Device-Key` (comparação em tempo constante); pinos desconhecidos e mapas offline nunca viram resposta (RN05, RN20).
+- Perguntas com a resposta só aparecem para professores; o aluno recebe apenas o enunciado.
+
+## 9. Produção
 
 - Troque `DEVICE_API_KEY`, `SEED_ADMIN_PASSWORD` e use `APP_ENV=production`, `APP_DEBUG=false`.
 - Use Nginx/Apache + PHP-FPM (o polling do mapa precisa de mais de um worker).

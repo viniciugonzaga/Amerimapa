@@ -22,7 +22,7 @@ class GameMatch extends Model
     protected $dateFormat = 'Y-m-d H:i:s.v';
 
     protected $fillable = [
-        'player_id', 'guest_id', 'mode_id', 'phase_id', 'activity_id', 'status', 'total_score', 'correct_count',
+        'player_id', 'guest_id', 'mode_id', 'phase_id', 'activity_id', 'difficulty', 'status', 'total_score', 'correct_count',
         'wrong_count', 'streak', 'best_streak', 'answered_questions', 'active_question_id', 'question_started_at',
         'attempts_on_question', 'started_at', 'ended_at',
     ];
@@ -82,6 +82,7 @@ class GameMatch extends Model
             'modeId' => $this->mode_id,
             'phaseId' => $this->phase_id,
             'activityId' => $this->activity_id,
+            'difficulty' => $this->difficulty,
             'status' => $this->status,
             'totalScore' => $this->total_score,
             'correctCount' => $this->correct_count,

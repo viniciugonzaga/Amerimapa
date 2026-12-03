@@ -19,6 +19,7 @@ return new class extends Migration
             $table->foreignId('mode_id')->constrained('game_modes')->restrictOnDelete();
             $table->foreignId('phase_id')->constrained('phases')->restrictOnDelete();
             $table->foreignId('activity_id')->nullable()->constrained('activities')->nullOnDelete();
+            $table->enum('difficulty', ['EASY', 'MEDIUM', 'HARD'])->nullable(); // NULL = todas as dificuldades
             $table->enum('status', ['IN_PROGRESS', 'COMPLETED', 'ABANDONED'])->default('IN_PROGRESS')->index();
             $table->integer('total_score')->default(0);
             $table->unsignedInteger('correct_count')->default(0);

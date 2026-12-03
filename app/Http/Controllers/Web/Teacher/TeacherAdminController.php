@@ -31,7 +31,7 @@ class TeacherAdminController extends Controller
         User::query()->create([
             'name' => $data['name'], 'nickname' => 'Prof. '.explode(' ', trim($data['name']))[0],
             'email' => mb_strtolower($data['email']), 'password_hash' => $data['password'],
-            'role' => $data['role'], 'avatar' => 'professora',
+            'role' => $data['role'], 'avatar' => User::randomAvatar(true),
         ]);
 
         return back()->with('status', 'Professor(a) cadastrado(a)!');

@@ -33,7 +33,7 @@
         @csrf @method('PUT')
         <fieldset style="border:0;padding:0;margin:0"><legend class="field bold small" style="margin-bottom:8px">Escolha seu avatar</legend>
           <div class="row wrap avatar-pick">
-            @foreach (\App\Models\User::AVATARS as $av)
+            @foreach ($user->avatarChoices() as $av)
               <label title="{{ ucfirst($av) }}"><input class="sr-only" type="radio" name="avatar" value="{{ $av }}" @checked(old('avatar', $user->avatar) === $av)><x-avatar :key="$av" :name="$user->name" /></label>
             @endforeach
           </div>
@@ -58,7 +58,7 @@
     <section class="card">
       <div class="card-title"><h3><x-icon name="hand" style="color:var(--yellow)" /> Como usar o mapa tátil</h3></div>
       <div class="row wrap" style="align-items:center">
-        <img src="{{ asset('images/ilustracao-mapa-tatil.png') }}" alt="Criança tocando no mapa tátil" style="width:170px;border-radius:14px">
+        <img class="illus" src="{{ asset('images/ilustracoes/mapa-tatil.png') }}" alt="Criança tocando no mapa tátil" style="width:200px">
         <div class="grow">
           <p>Toque na região indicada para responder às perguntas. O mapa acende <b style="color:var(--green)">verde</b> no acerto, <b style="color:#c58b00">amarelo</b> para tentar de novo e <b style="color:var(--red)">vermelho</b> quando a pergunta termina.</p>
           <button class="btn btn-outline" type="button" data-speak="Bem-vindo ao AmeriMapa! Para responder, ouça a pergunta e toque no país certo no mapa tátil. Se o mapa acender verde, você acertou! Amarelo quer dizer: tente de novo. Você também pode tocar no mapa da tela."><x-icon name="volume" /> Ouvir tutorial</button>

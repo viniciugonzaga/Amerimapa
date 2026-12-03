@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** Modo de jogo. RN08, RN09, RN12 */
 class GameMode extends Model
@@ -26,6 +27,11 @@ class GameMode extends Model
             'max_attempts' => 'integer',
             'questions_per_match' => 'integer',
         ];
+    }
+
+    public function matches(): HasMany
+    {
+        return $this->hasMany(GameMatch::class, 'mode_id');
     }
 
     public static function byCode(string $code): ?self

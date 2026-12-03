@@ -33,7 +33,7 @@
             @php($fid = 'r-'.$r->id)
             <td><input form="{{ $fid }}" class="input" name="name" value="{{ $r->name }}" required style="min-width:160px"></td>
             <td><input form="{{ $fid }}" class="input" name="hardware_pin" value="{{ $r->hardware_pin }}" style="width:100px"></td>
-            <td><input form="{{ $fid }}" class="input" name="iso_code" value="{{ $r->iso_code }}" style="width:80px" maxlength="3"></td>
+            <td><input form="{{ $fid }}" class="input" name="iso_code" value="{{ $r->iso_code }}" style="width:90px" maxlength="8"></td>
             <td><input form="{{ $fid }}" class="input" name="capital" value="{{ $r->capital }}"></td>
             <td><input form="{{ $fid }}" class="input" name="language" value="{{ $r->language }}"></td>
             <td>

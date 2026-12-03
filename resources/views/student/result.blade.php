@@ -59,9 +59,9 @@
     <a class="btn btn-outline" href="{{ route('activities') }}"><x-icon name="arrow-left" /> Atividades</a>
     @if ($match->activity_id)
       <a class="btn btn-outline" href="{{ route('play', ['atividade' => $match->activity_id, 'modo' => $training?->id]) }}"><x-icon name="refresh" /> Revisar no treino</a>
-      <a class="btn btn-green" href="{{ route('play', ['atividade' => $match->activity_id]) }}"><x-icon name="play" class="fill" /> Jogar de novo</a>
+      <a class="btn btn-green" href="{{ route('play', ['atividade' => $match->activity_id, 'modo' => $match->mode_id, 'dificuldade' => $match->difficulty]) }}"><x-icon name="play" class="fill" /> Jogar de novo</a>
     @else
-      <a class="btn btn-green" href="{{ route('play', ['modo' => $match->mode_id, 'fase' => $match->phase_id]) }}"><x-icon name="play" class="fill" /> Jogar de novo</a>
+      <a class="btn btn-green" href="{{ route('play', ['modo' => $match->mode_id, 'fase' => $match->phase_id, 'dificuldade' => $match->difficulty]) }}"><x-icon name="play" class="fill" /> Jogar de novo</a>
     @endif
   </div>
 </div>

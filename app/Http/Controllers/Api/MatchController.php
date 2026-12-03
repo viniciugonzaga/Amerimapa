@@ -32,6 +32,7 @@ class MatchController extends ApiController
             'modeId' => 'sometimes|nullable|integer|min:1',
             'phaseId' => 'sometimes|nullable|integer|min:1',
             'activityId' => 'sometimes|nullable|integer|min:1',
+            'difficulty' => ['sometimes', 'nullable', Rule::in(['EASY', 'MEDIUM', 'HARD'])],
         ]);
 
         return $this->created($this->matches->start($this->actor($request), $data));

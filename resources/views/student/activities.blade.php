@@ -1,17 +1,44 @@
 @extends('layouts.student')
-@section('title', 'Atividades')
+@section('title', 'Atividade')
 
 @php
-    $modeIcons = ['EXPLORATION' => 'compass', 'TRAINING' => 'refresh', 'QUIZ' => 'help', 'CHALLENGE' => 'fire', 'CLASSROOM' => 'users'];
-    $modeColors = ['EXPLORATION' => 'green', 'TRAINING' => 'blue', 'QUIZ' => 'purple', 'CHALLENGE' => 'orange', 'CLASSROOM' => 'yellow'];
+    $train = $modes['TRAINING'] ?? null;
+    $comp = $modes['CHALLENGE'] ?? null;
+    $cur = $modes['EXPLORATION'] ?? null;
 @endphp
 
 @section('content')
 <div class="page-head">
-  <div><h1><x-icon name="clipboard" /> Atividades</h1><p class="muted">Escolha uma missão ou um modo de jogo. Responda tocando no mapa tátil!</p></div>
+  <div class="title-note"><span class="sparks"></span><h1>Atividade</h1></div>
   <span class="handwrite">Você consegue!</span>
 </div>
+<p class="muted bold" style="margin-top:-10px">Escolha como quer jogar. Em todos os modos você responde tocando no mapa tátil (ou no mapa da tela).</p>
 
+<div class="modes">
+  <a class="mode-card mode-train" href="{{ route('activities.mode', 'treino') }}">
+    <div class="big-ico"><x-icon name="refresh" /></div>
+    <h2>Modo Treino</h2>
+    <p>{{ $train?->description }}</p>
+    <div class="tags"><span>Sem cronômetro</span><span>Tentativas livres</span><span>Fácil → Difícil</span></div>
+    <span class="go"><x-icon name="arrow-right" /></span>
+  </a>
+  <a class="mode-card mode-comp" href="{{ route('activities.mode', 'competicao') }}">
+    <div class="big-ico"><x-icon name="trophy" /></div>
+    <h2>Modo Competição</h2>
+    <p>{{ $comp?->description }}</p>
+    <div class="tags"><span>{{ $comp?->time_limit_seconds }}s por pergunta</span><span>Vale ranking</span><span>Bônus</span></div>
+    <span class="go"><x-icon name="arrow-right" /></span>
+  </a>
+  <a class="mode-card mode-cur" href="{{ route('explore') }}">
+    <div class="big-ico"><x-icon name="bulb" /></div>
+    <h2>Modo Curiosidades</h2>
+    <p>{{ $cur?->description }}</p>
+    <div class="tags"><span>35 países</span><span>27 estados</span>@if($me)<span>{{ $explored }} já explorados</span>@endif</div>
+    <span class="go"><x-icon name="arrow-right" /></span>
+  </a>
+</div>
+
+<div class="card-title" style="margin-top:30px"><h2><x-icon name="target" style="color:var(--orange)" /> Missões</h2><span class="small muted bold">Cada missão pode ser jogada no Treino ou na Competição</span></div>
 <div class="grid g-2">
   @forelse ($activities as $a)
     <article class="card {{ $a->unlocked ? '' : 'flat' }}">
@@ -22,7 +49,6 @@
           <p class="small muted" style="margin:4px 0 8px">{{ $a->description }}</p>
           <div class="meta">
             <span><x-icon name="flag" /> Fase {{ $a->phase->number }}</span>
-            <span><x-icon :name="$modeIcons[$a->mode->code] ?? 'play'" /> {{ $a->mode->name }}</span>
             <span><x-icon name="help" /> {{ $a->questions_count }} perguntas</span>
             <span><x-icon name="clock" /> {{ $a->estimated_minutes }} min</span>
             @if ($a->schoolClass)<span class="chip purple">{{ $a->schoolClass->name }}</span>@endif
@@ -30,48 +56,17 @@
           @if ($a->completed)<div style="margin-top:10px"><x-bar :percent="$a->best_percent" color="green" /></div>@endif
         </div>
       </div>
-      <div class="row end" style="margin-top:14px">
+      <div class="row end wrap" style="margin-top:14px">
         @if ($a->unlocked)
-          @if ($a->completed)<a class="btn btn-outline btn-sm" href="{{ route('play', ['atividade' => $a->id, 'modo' => $modes->firstWhere('code', 'TRAINING')?->id]) }}"><x-icon name="refresh" /> Treinar</a>@endif
-          <a class="btn btn-green btn-sm" href="{{ route('play', ['atividade' => $a->id]) }}"><x-icon name="play" class="fill" /> {{ $a->completed ? 'Jogar de novo' : 'Começar' }}</a>
+          <a class="btn btn-outline btn-sm" href="{{ route('play', ['atividade' => $a->id, 'modo' => $train?->id]) }}"><x-icon name="refresh" /> Treinar</a>
+          <a class="btn btn-green btn-sm" href="{{ route('play', ['atividade' => $a->id, 'modo' => $comp?->id]) }}"><x-icon name="trophy" /> Competir</a>
         @else
-          @php($req = collect($phases)->first(fn ($p) => $p['phase']->id === $a->phase_id)['requirement'] ?? null)
-          <span class="small muted bold"><x-icon name="lock" /> Conclua a fase {{ $req['previousPhaseNumber'] ?? '' }} com {{ $req['minScore'] ?? 0 }} pontos para liberar</span>
+          <span class="small muted bold"><x-icon name="lock" /> Conclua a fase anterior para liberar</span>
         @endif
       </div>
     </article>
   @empty
-    <div class="card empty"><x-icon name="clipboard" />Nenhuma atividade disponível.</div>
+    <div class="card empty"><x-icon name="clipboard" />Nenhuma missão disponível.</div>
   @endforelse
-</div>
-
-<h2 style="margin-top:30px">Modos de jogo</h2>
-<p class="muted">Jogue livremente por fase. No modo Treino as tentativas são ilimitadas e não há pontuação competitiva.</p>
-<div class="grid g-3">
-  @foreach ($modes as $mode)
-    @continue($mode->code === 'CLASSROOM' && !($me?->isStaff()))
-    <form class="card" method="GET" action="{{ $mode->code === 'EXPLORATION' ? route('explore') : route('play') }}">
-      <div class="act"><div class="ico" style="background:var(--{{ $modeColors[$mode->code] }}-50);color:var(--{{ $modeColors[$mode->code] }})"><x-icon :name="$modeIcons[$mode->code]" /></div>
-        <div class="grow"><h3 style="margin:0">{{ $mode->name }}</h3><p class="small muted" style="margin:4px 0 0">{{ $mode->description }}</p></div></div>
-      <div class="meta" style="margin:10px 0">
-        @if ($mode->is_timed)<span><x-icon name="clock" /> {{ $mode->time_limit_seconds }}s por pergunta</span>@endif
-        <span><x-icon name="target" /> {{ $mode->max_attempts ? $mode->max_attempts.' tentativa(s)' : 'Tentativas livres' }}</span>
-        @if ($mode->is_scored)<span><x-icon name="star" /> Vale pontos</span>@endif
-      </div>
-      @if ($mode->code !== 'EXPLORATION')
-        <input type="hidden" name="modo" value="{{ $mode->id }}">
-        <div class="row">
-          <select class="input" name="fase" aria-label="Fase" required>
-            @foreach ($phases as $p)
-              <option value="{{ $p['phase']->id }}" @disabled(!$p['unlocked'])>Fase {{ $p['phase']->number }} — {{ $p['phase']->title }}{{ $p['unlocked'] ? '' : ' 🔒' }}</option>
-            @endforeach
-          </select>
-          <button class="btn btn-primary" type="submit" aria-label="Jogar {{ $mode->name }}"><x-icon name="play" class="fill" /></button>
-        </div>
-      @else
-        <button class="btn btn-green btn-block" type="submit"><x-icon name="compass" /> Explorar o mapa</button>
-      @endif
-    </form>
-  @endforeach
 </div>
 @endsection

@@ -19,7 +19,8 @@
       @endforeach
     </nav>
     <div class="motto">
-      <span class="handwrite">¡Grandes aprendizados começam com boas ferramentas!</span>
+      <img src="{{ asset('images/Amerimapa-icone.png') }}" alt="">
+      <span class="handwrite">Grandes aprendizados começam com boas ferramentas!</span>
     </div>
   </aside>
 
@@ -71,6 +72,7 @@
       @if (session('status'))<div class="alert success"><x-icon name="check-circle" /> {{ session('status') }}</div>@endif
       @if ($errors->any())<div class="alert error"><x-icon name="x" /> {{ $errors->first() }}</div>@endif
       @yield('content')
+      <div class="scene-footer" aria-hidden="true"></div>
     </main>
   </div>
 </div>

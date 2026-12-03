@@ -188,15 +188,6 @@ class HardwareService
 
     private function regionInfo(MapRegion $region): array
     {
-        return [
-            'id' => $region->id,
-            'name' => $region->name,
-            'type' => $region->type,
-            'isoCode' => $region->iso_code,
-            'capital' => $region->capital,
-            'language' => $region->language,
-            'shortDescription' => $region->short_description,
-            'info' => $region->info,
-        ];
+        return $region->toInfo();
     }
 }

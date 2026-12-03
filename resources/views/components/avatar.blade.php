@@ -1,6 +1,6 @@
 @props(['user' => null, 'size' => '', 'key' => null, 'name' => null])
 @php
-    $key = $key ?? $user?->avatar ?? 'nuvem';
+    $key = $key ?? $user?->avatar ?? 'menino-1';
     $label = $name ?? $user?->name;
     $parts = preg_split('/\s+/', trim((string) $label)) ?: [''];
     $initials = $label ? mb_strtoupper(mb_substr($parts[0], 0, 1).(count($parts) > 1 ? mb_substr(end($parts), 0, 1) : '')) : 'V';

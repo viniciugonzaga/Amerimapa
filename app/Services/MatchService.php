@@ -108,7 +108,17 @@ class MatchService
             throw ApiException::forbidden('O modo Sala de Aula é iniciado pelo professor.');
         }
 
+        if ($mode->code === GameMode::EXPLORATION) {
+            throw ApiException::rule('EXPLORATION_HAS_NO_MATCH', 'O modo Curiosidades não tem perguntas: use POST /regions/{id}/explore ou toque no mapa.');
+        }
+
+        $difficulty = $input['difficulty'] ?? null;
         $this->progress->assertPhaseUnlocked($actor, $phase->id);
+
+        $pool = $this->candidateQuery($activity?->id, $phase->id, $difficulty)->count();
+        if ($pool === 0) {
+            throw ApiException::rule('NO_QUESTIONS', 'Não há perguntas ativas para essa combinação de conteúdo e dificuldade. Escolha outra dificuldade.');
+        }
 
         $match = GameMatch::query()->create([
             'player_id' => $actor->playerId(),
@@ -116,6 +126,7 @@ class MatchService
             'mode_id' => $mode->id,
             'phase_id' => $phase->id,
             'activity_id' => $activity?->id,
+            'difficulty' => $difficulty,
             'status' => GameMatch::IN_PROGRESS,
             'started_at' => now(),
         ]);
@@ -305,6 +316,8 @@ class MatchService
             'responseTimeMs' => $elapsed,
             'touchedRegion' => $touched?->toRef(),
             'correctRegion' => $correctRegion ? $correctRegion->toRef() + ['isoCode' => $correctRegion->iso_code] : null,
+            // Treino e Curiosidades ensinam: mostra uma curiosidade da resposta certa. RN17, RN18
+            'curiosity' => $correctRegion?->curiosities()->inRandomOrder()->value('text') ?? $correctRegion?->info,
             'feedback' => AnswerFeedback::build($result, true, $correctRegion?->name ?? 'desconhecida'),
             'match' => $this->summary($match, $mode),
             'newAchievements' => $newAchievements,
@@ -342,6 +355,7 @@ class MatchService
             'responseTimeMs' => $elapsed,
             'touchedRegion' => $touched->toRef(),
             'correctRegion' => null,
+            'curiosity' => null,
             'feedback' => AnswerFeedback::build('WRONG', false, ''),
             'match' => $this->summary($match, $mode),
             'newAchievements' => [],
@@ -384,13 +398,17 @@ class MatchService
     /** @return Collection<int, Question> */
     private function candidates(GameMatch $match): Collection
     {
-        if ($match->activity_id) {
-            return Question::query()->where('is_active', true)
-                ->whereIn('id', fn ($q) => $q->select('question_id')->from('activity_question')->where('activity_id', $match->activity_id))
-                ->get();
-        }
+        return $this->candidateQuery($match->activity_id, $match->phase_id, $match->difficulty)->get();
+    }
 
-        return Question::query()->where('is_active', true)->where('phase_id', $match->phase_id)->get();
+    /** Perguntas possíveis: as da atividade (ou da fase), opcionalmente só de uma dificuldade. */
+    private function candidateQuery(?int $activityId, int $phaseId, ?string $difficulty)
+    {
+        return Question::query()->where('is_active', true)
+            ->when($activityId,
+                fn ($q) => $q->whereIn('id', fn ($s) => $s->select('question_id')->from('activity_question')->where('activity_id', $activityId)),
+                fn ($q) => $q->where('phase_id', $phaseId))
+            ->when($difficulty, fn ($q) => $q->where('difficulty', $difficulty));
     }
 
     /** @return array{0: GameMatch, 1: GameMode, 2: Question} */
@@ -504,6 +522,7 @@ class MatchService
         return $match->toApi() + [
             'mode' => ['id' => $mode->id, 'code' => $mode->code, 'name' => $mode->name, 'questionsPerMatch' => $this->questionsTarget($match, $mode)],
             'phase' => ['id' => $match->phase_id, 'number' => $match->phase?->number ?? 0, 'title' => $match->phase?->title ?? ''],
+            'difficulty' => $match->difficulty,
             'activity' => $match->activity ? ['id' => $match->activity->id, 'title' => $match->activity->title, 'focusRegionId' => $match->activity->focus_region_id] : null,
             'activeQuestion' => $question ? $this->activeQuestionView($question, $match, $mode) : null,
         ];

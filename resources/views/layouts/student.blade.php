@@ -34,6 +34,7 @@
     @if (session('status'))<div class="alert success"><x-icon name="check-circle" /> {{ session('status') }}</div>@endif
     @if (!$me)<div class="alert info"><x-icon name="help" /> Você está jogando como visitante: seu progresso não será salvo. <a href="{{ route('register') }}">Criar conta</a></div>@endif
     @yield('content')
+    <div class="scene-footer" aria-hidden="true"></div>
   </div>
 </main>
 

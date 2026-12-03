@@ -29,6 +29,7 @@ class AuthController extends ApiController
             'email' => $email,
             'password_hash' => $data['password'],
             'role' => User::STUDENT,
+            'avatar' => User::randomAvatar(),
         ]);
 
         return $this->created($this->session($player));
@@ -54,6 +55,20 @@ class AuthController extends ApiController
         return $this->created(['token' => $token, 'tokenType' => 'Bearer', 'guest' => ['guestId' => $guestId]]);
     }
 
+    /** Pedido de nova senha: aparece nas notificações do professor da turma (mesma resposta exista ou não a conta). */
+    public function forgotPassword(Request $request)
+    {
+        $data = $request->validate(['email' => 'required|email']);
+        $email = mb_strtolower(trim($data['email']));
+        if (User::query()->where('email', $email)->exists()) {
+            \Illuminate\Support\Facades\DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $email], ['token' => hash('sha256', \Illuminate\Support\Str::random(40)), 'created_at' => now()],
+            );
+        }
+
+        return $this->ok(['message' => 'Se o e-mail existir, o professor da turma receberá o pedido de nova senha.'], null, 202);
+    }
+
     public function me(Request $request)
     {
         $actor = $this->actor($request);
@@ -73,6 +88,6 @@ class AuthController extends ApiController
 
     private function session(User $player): array
     {
-        return ['token' => $this->tokens->issueForPlayer($player), 'tokenType' => 'Bearer', 'player' => $player->toApi()];
+        return ['token' => $this->tokens->issueForPlayer($player), 'tokenType' => 'Bearer', 'player' => $player->toApi(), 'home' => $player->isStaff() ? '/professor' : '/inicio'];
     }
 }

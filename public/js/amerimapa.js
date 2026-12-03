@@ -89,6 +89,13 @@
     const shower = e.target.closest('[data-show]');
     if (shower) { e.preventDefault(); $(shower.dataset.show)?.classList.toggle('hidden'); }
   });
+  document.addEventListener('change', (e) => { if (e.target.matches('[data-autosubmit]')) e.target.form.submit(); });
+  document.addEventListener('click', (e) => {
+    const link = e.target.closest('[data-phase-link]');
+    if (!link) return;
+    const d = document.querySelector('input[name="dificuldade"]:checked');
+    if (d && d.value) { e.preventDefault(); const u = new URL(link.href); u.searchParams.set('dificuldade', d.value); window.location.href = u.toString(); }
+  });
   document.addEventListener('submit', (e) => {
     const msg = e.target.dataset.confirm;
     if (msg && !window.confirm(msg)) e.preventDefault();
@@ -147,43 +154,50 @@
       this.onSelect = onSelect;
       this.full = this.svg.getAttribute('viewBox');
       this.tip = $('.map-tip', root);
-      $$('.map-country, .map-hotspot', this.svg).forEach((el) => {
-        if (el.classList.contains('map-country')) { el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', el.dataset.name); }
+      this.areas = '.map-country, .map-state';
+      $$('.map-country, .map-state, .map-hotspot', this.svg).forEach((el) => {
+        if (!el.classList.contains('map-hotspot')) { el.setAttribute('tabindex', '0'); el.setAttribute('role', 'button'); el.setAttribute('aria-label', el.dataset.name); }
         el.addEventListener('click', () => this.select(el.dataset.iso));
         el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.select(el.dataset.iso); } });
         el.addEventListener('mouseenter', () => { if (this.tip) { this.tip.textContent = el.dataset.name; this.tip.classList.remove('hidden'); } });
         el.addEventListener('mouseleave', () => this.tip?.classList.add('hidden'));
       });
+      this.focusIsos = focusIsos;
       if (focusIsos.length) this.focus(focusIsos);
+      $$('[data-view]', root).forEach((b) => b.addEventListener('click', () => (b.dataset.view === 'brasil' ? this.focus(this.brazilIsos()) : this.showAll())));
     }
-    countries(iso) { return $$(`.map-country[data-iso="${iso}"]`, this.svg); }
+    brazilIsos() { return ['BRA', ...$$('.map-state', this.svg).map((e) => e.dataset.iso)]; }
+    countries(iso) { return $$(`.map-country[data-iso="${iso}"], .map-state[data-iso="${iso}"]`, this.svg); }
     select(iso) {
       if (this.disabled) return;
-      $$('.map-country.selected', this.svg).forEach((e) => e.classList.remove('selected'));
+      $$('.selected', this.svg).forEach((e) => e.classList.remove('selected'));
       this.countries(iso).forEach((e) => e.classList.add('selected'));
       this.onSelect && this.onSelect(iso);
     }
     mark(iso, cls) { if (iso) this.countries(iso).forEach((e) => e.classList.add(cls)); }
-    clear(...classes) { $$('.map-country', this.svg).forEach((e) => e.classList.remove(...(classes.length ? classes : ['selected', 'correct', 'wrong']))); }
+    clear(...classes) { $$(this.areas, this.svg).forEach((e) => e.classList.remove(...(classes.length ? classes : ['selected', 'correct', 'wrong']))); }
     focus(isos) {
       const set = new Set(isos);
       let box = null;
-      $$('.map-country', this.svg).forEach((el) => {
+      this.showAll(true);
+      $$(this.areas, this.svg).forEach((el) => {
         if (!set.has(el.dataset.iso)) { el.classList.add('dim'); return; }
         const b = el.getBBox();
         box = box ? { x1: Math.min(box.x1, b.x), y1: Math.min(box.y1, b.y), x2: Math.max(box.x2, b.x + b.width), y2: Math.max(box.y2, b.y + b.height) } : { x1: b.x, y1: b.y, x2: b.x + b.width, y2: b.y + b.height };
       });
       $$('.map-hotspot', this.svg).forEach((el) => el.classList.toggle('dim', !set.has(el.dataset.iso)));
+      this.svg.classList.toggle('zoom-br', isos.some((i) => String(i).startsWith('BR-')));
       if (box) {
-        const pad = 14;
+        const pad = box.x2 - box.x1 < 120 ? 6 : 14;
         this.svg.setAttribute('viewBox', `${box.x1 - pad} ${box.y1 - pad} ${box.x2 - box.x1 + pad * 2} ${box.y2 - box.y1 + pad * 2}`);
       }
       this.focused = true;
     }
-    showAll() {
+    showAll(silent) {
       this.svg.setAttribute('viewBox', this.full);
+      this.svg.classList.remove('zoom-br');
       $$('.dim', this.svg).forEach((e) => e.classList.remove('dim'));
-      this.focused = false;
+      if (!silent) this.focused = false;
     }
   }
 
@@ -264,7 +278,7 @@
     const ui = {
       prompt: $('[data-q-prompt]', root), counter: $('[data-q-counter]', root), steps: $('[data-q-steps]', root),
       chips: $('[data-q-chips]', root), timer: $('[data-q-timer]', root), answer: $('[data-answer]', root),
-      confirm: $('[data-confirm]', root), repeat: $('[data-repeat]', root), skip: $('[data-skip]', root),
+      confirm: $('[data-confirm]', root), repeats: $$('[data-repeat]', root), skip: $('[data-skip]', root),
       next: $('[data-next]', root), finish: $('[data-finish]', root), score: $('[data-score]', root),
       select: $('[data-region-select]', root), mapRoot: $('[data-map]', root), showAll: $('[data-map-all]', root),
     };
@@ -277,11 +291,15 @@
 
     // lista acessível (leitor de tela / teclado)
     if (ui.select) {
-      const countries = R.list.filter((r) => r.type === 'COUNTRY' && (!(cfg.focusIsos || []).length || cfg.focusIsos.includes(r.isoCode))).sort((a, b) => a.name.localeCompare(b.name));
-      const groups = R.list.filter((r) => r.type === 'REGION');
-      ui.select.innerHTML = '<option value="">Escolher da lista…</option>' +
+      const inFocus = (r) => !(cfg.focusIsos || []).length || cfg.focusIsos.includes(r.isoCode);
+      const sorted = (list) => list.sort((a, b) => a.name.localeCompare(b.name));
+      const groups = sorted(R.list.filter((r) => r.type === 'REGION'));
+      const countries = sorted(R.list.filter((r) => r.type === 'COUNTRY' && inFocus(r)));
+      const states = sorted(R.list.filter((r) => r.type === 'STATE' && inFocus(r)));
+      ui.select.innerHTML = '<option value="">Escolher da lista (acessível)…</option>' +
         `<optgroup label="Regiões">${groups.map((r) => `<option value="id:${r.id}">${esc(r.name)}</option>`).join('')}</optgroup>` +
-        `<optgroup label="Países">${countries.map((r) => `<option value="${r.isoCode}">${esc(r.name)}</option>`).join('')}</optgroup>`;
+        (countries.length ? `<optgroup label="Países">${countries.map((r) => `<option value="${r.isoCode}">${esc(r.name)}</option>`).join('')}</optgroup>` : '') +
+        (states.length ? `<optgroup label="Estados do Brasil">${states.map((r) => `<option value="${r.isoCode}">${esc(r.name)} (${esc(r.abbreviation || '')})</option>`).join('')}</optgroup>` : '');
       ui.select.addEventListener('change', () => { const v = ui.select.value; if (!v) return; if (v.startsWith('id:')) choose(null, +v.slice(3)); else map.select(v); });
     }
 
@@ -292,7 +310,8 @@
       selectedIso = iso || null;
       root.dataset.regionId = region.id;
       ui.answer.className = 'answer-box';
-      ui.answer.innerHTML = `<div><div class="small muted bold">Sua resposta</div><div class="big">${esc(region.name)}</div></div>`;
+      const parent = region.parentId ? R.byId[region.parentId] : null;
+      ui.answer.innerHTML = `<div><div class="small muted bold">Sua resposta</div><div class="big">${esc(region.name)}</div>${region.type === 'STATE' && parent ? `<div class="small muted">${esc(parent.name)} · Brasil</div>` : ''}</div>`;
       ui.confirm.disabled = false;
       ui.confirm.focus();
     }
@@ -366,8 +385,9 @@
       const pts = o.points && o.points.total ? `<div class="points-pop">+${o.points.total} pontos${o.points.speedBonus ? ' ⚡' : ''}${o.points.streakBonus ? ' 🔥' : ''}</div>` : '';
       const touched = o.touchedRegion ? `<div class="small muted">Você ${fromMap ? 'tocou em' : 'escolheu'}: <b>${esc(o.touchedRegion.name)}</b></div>` : '';
       ui.answer.className = 'answer-box ' + kind;
-      ui.answer.innerHTML = `<div><svg class="icon" style="width:40px;height:40px"><use href="#i-${icon}"/></svg><div class="big">${esc(o.feedback.message)}</div>${touched}${pts}</div>`;
-      speak(o.feedback.message);
+      const fact = o.questionClosed && o.curiosity ? `<div class="fact curiosity-box"><svg class="icon"><use href="#i-bulb"/></svg><span><b>Você sabia?</b> ${esc(o.curiosity)}</span></div>` : '';
+      ui.answer.innerHTML = `<div style="width:100%"><svg class="icon" style="width:40px;height:40px"><use href="#i-${icon}"/></svg><div class="big">${esc(o.feedback.message)}</div>${touched}${pts}${fact}</div>`;
+      speak(o.feedback.message + (fact && cfg.training ? ' Você sabia? ' + o.curiosity : ''));
       map.clear('selected');
       if (o.touchedRegion) map.mark(R.byId[o.touchedRegion.id]?.isoCode, o.correct ? 'correct' : 'wrong');
       if (o.correctRegion) map.mark(o.correctRegion.isoCode || R.byId[o.correctRegion.id]?.isoCode, 'correct');
@@ -390,7 +410,7 @@
       const done = o.match.status !== 'IN_PROGRESS';
       ui.next.innerHTML = done ? 'Ver resultado <svg class="icon"><use href="#i-arrow-right"/></svg>' : 'Próxima pergunta <svg class="icon"><use href="#i-arrow-right"/></svg>';
       ui.next.focus();
-      if (fromMap || done) advanceId = setTimeout(() => (done ? goResult() : nextQuestion()), 3500);
+      if (fromMap || done) advanceId = setTimeout(() => (done ? goResult() : nextQuestion()), cfg.training ? 6500 : 3500);
     }
 
     async function confirmAnswer() {
@@ -434,7 +454,7 @@
     ui.confirm.addEventListener('click', confirmAnswer);
     ui.skip.addEventListener('click', () => skip(false));
     ui.next.addEventListener('click', () => (match.status !== 'IN_PROGRESS' ? goResult() : nextQuestion()));
-    ui.repeat.addEventListener('click', () => question && speak(question.prompt, true));
+    ui.repeats.forEach((b) => b.addEventListener('click', () => question && speak(question.prompt, true)));
     ui.finish.addEventListener('click', async () => {
       const scored = cfg.scored;
       if (!window.confirm(scored ? 'Encerrar a partida agora? As perguntas restantes não serão contadas.' : 'Concluir o treino?')) return;
@@ -484,7 +504,7 @@
     if (match.activeQuestion) showQuestion(match.activeQuestion); else await nextQuestion();
   }
 
-  // ─── Modo Exploração ─────────────────────────────────────────────────────
+  // ─── Modo Curiosidades (exploração livre) ────────────────────────────────
   async function initExplore(root) {
     const cfg = JSON.parse(root.dataset.explore);
     const R = await regions();
@@ -494,27 +514,52 @@
     const map = new AmericasMap($('[data-map]', root), { onSelect: (iso) => show(R.byIso[iso], 'SCREEN') });
     explored.forEach((iso) => map.mark(iso, 'explored'));
 
+    const select = $('[data-explore-select]', root);
+    const sorted = (t) => R.list.filter((r) => r.type === t).sort((a, b) => a.name.localeCompare(b.name));
+    select.innerHTML += `<optgroup label="Regiões">${sorted('REGION').map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</optgroup>`
+      + `<optgroup label="Países">${sorted('COUNTRY').map((r) => `<option value="${r.id}">${esc(r.name)}</option>`).join('')}</optgroup>`
+      + `<optgroup label="Estados do Brasil">${sorted('STATE').map((r) => `<option value="${r.id}">${esc(r.name)} (${esc(r.abbreviation || '')})</option>`).join('')}</optgroup>`;
+    select.addEventListener('change', () => select.value && show(R.byId[select.value], 'SCREEN'));
+    $('[data-random]', root).addEventListener('click', () => {
+      const pool = R.list.filter((r) => r.type !== 'REGION' && !explored.has(r.isoCode));
+      const list = pool.length ? pool : R.list.filter((r) => r.type !== 'REGION');
+      show(list[Math.floor(Math.random() * list.length)], 'SCREEN');
+    });
+
+    function render(info, source) {
+      const facts = (info.curiosities || []).map((f) => `<div class="fact"><svg class="icon"><use href="#i-bulb"/></svg><span>${esc(f)}</span></div>`).join('');
+      const kind = { COUNTRY: 'País', STATE: 'Estado do Brasil', REGION: 'Região' }[info.type] || '';
+      card.innerHTML = `<div class="row between wrap"><span class="chip ${source === 'MAP' ? 'green' : ''}"><svg class="icon"><use href="#i-${source === 'MAP' ? 'hand' : 'pin'}"/></svg> ${source === 'MAP' ? 'Tocado no mapa tátil' : 'Mapa da tela'}</span><span class="chip purple">${esc(kind)}</span></div>
+        <h2 style="margin:12px 0 4px">${esc(info.name)}${info.abbreviation && info.type === 'STATE' ? ` <span class="chip">${esc(info.abbreviation)}</span>` : ''}</h2>
+        <div class="breadcrumb">${(info.path || []).slice().reverse().map((p) => `<span>${esc(p)}</span>`).join('')}</div>
+        <div class="grid g-2" style="gap:8px;margin:14px 0">
+          ${info.capital ? `<div class="stat blue"><div class="ico"><svg class="icon"><use href="#i-star"/></svg></div><div><div class="lbl">Capital</div><b>${esc(info.capital)}</b></div></div>` : ''}
+          ${info.language ? `<div class="stat green"><div class="ico"><svg class="icon"><use href="#i-volume"/></svg></div><div><div class="lbl">Idioma</div><b>${esc(info.language)}</b></div></div>` : ''}
+        </div>
+        ${facts || (info.shortDescription ? `<p>${esc(info.shortDescription)}</p>` : '')}
+        <button class="btn btn-outline btn-sm" type="button" data-say style="margin-top:12px"><svg class="icon"><use href="#i-volume"/></svg> Ouvir</button>`;
+      const sentence = `${info.name}.` + (info.capital ? ` A capital é ${info.capital}.` : '') + ' ' + (info.curiosities || []).join(' ');
+      $('[data-say]', card).addEventListener('click', () => speak(sentence, true));
+      speak(sentence);
+    }
+
     async function show(region, source) {
       if (!region) return;
       map.clear();
-      map.mark(region.isoCode, 'correct');
-      const parent = region.parentId ? R.byId[region.parentId] : null;
-      card.innerHTML = `<div class="row" style="align-items:flex-start"><div class="act"><div class="ico"><svg class="icon"><use href="#i-pin"/></svg></div></div><div class="grow">
-        <span class="chip ${source === 'MAP' ? 'green' : ''}">${source === 'MAP' ? 'Toque no mapa tátil' : 'Mapa da tela'}</span>
-        <h2 style="margin-top:8px">${esc(region.name)}</h2>
-        ${parent ? `<p class="muted bold">${esc(parent.name)}</p>` : ''}
-        ${region.capital ? `<p><b>Capital:</b> ${esc(region.capital)}</p>` : ''}
-        ${region.language ? `<p><b>Idioma:</b> ${esc(region.language)}</p>` : ''}
-        ${region.info ? `<p class="card soft-yellow tight">💡 ${esc(region.info)}</p>` : (region.shortDescription && !region.capital ? `<p>${esc(region.shortDescription)}</p>` : '')}
-        <button class="btn btn-outline btn-sm" type="button" data-say><svg class="icon"><use href="#i-volume"/></svg> Ouvir</button></div></div>`;
-      const sentence = `${region.name}.` + (region.capital ? ` A capital é ${region.capital}.` : '') + (region.language ? ` Idioma: ${region.language}.` : '') + (region.info ? ' ' + region.info : '');
-      $('[data-say]', card).addEventListener('click', () => speak(sentence, true));
-      speak(sentence);
+      if (region.isoCode) map.mark(region.isoCode, 'correct');
+      if (region.type === 'STATE' && !map.svg.classList.contains('zoom-br')) map.focus(map.brazilIsos());
       try {
         const res = await post(`/regions/${region.id}/explore`);
-        if (region.isoCode && !explored.has(region.isoCode)) { explored.add(region.isoCode); if (counter) counter.textContent = explored.size; }
+        render(res.region, source);
+        if (region.isoCode && !explored.has(region.isoCode)) {
+          explored.add(region.isoCode);
+          map.mark(region.isoCode, 'explored');
+          if (counter) counter.textContent = explored.size;
+        }
         celebrate(res.newAchievements);
-      } catch { /* visitante ou offline: só mostra */ }
+      } catch (e) {
+        render(await get(`/regions/${region.id}/info`), source);
+      }
     }
 
     const link = new DeviceLink({

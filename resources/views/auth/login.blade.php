@@ -10,7 +10,7 @@
       <p class="muted" style="font-size:1.1rem;max-width:560px">Uma plataforma interativa que une tecnologia, educação e inclusão para tornar o aprendizado de geografia mais acessível, divertido e significativo para todos.</p>
 
       <div style="position:relative;max-width:560px;margin:18px 0">
-        <img src="{{ asset('images/ilustracao-boas-vindas.png') }}" alt="Duas crianças explorando o mapa tátil das Américas" style="width:100%;max-width:420px;border-radius:22px;display:block">
+        <img class="illus" src="{{ asset('images/ilustracoes/criancas-mapa-tatil.png') }}" alt="Duas crianças explorando o mapa tátil das Américas" style="width:100%;max-width:440px">
         <span class="handwrite" style="position:absolute;right:10px;top:8px">Geografia tátil e interativa!</span>
       </div>
 

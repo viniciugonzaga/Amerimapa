@@ -25,9 +25,9 @@ class ProgressService
             ->where('player_id', $playerId)
             ->where('status', GameMatch::COMPLETED)
             ->groupBy('phase_id')
-            ->selectRaw('phase_id, MAX(total_score) as best, COUNT(*) as cnt')
+            ->selectRaw('phase_id, MAX(total_score) as best, COUNT(*) as cnt, MAX(CASE WHEN answered_questions > 0 THEN correct_count * 100 / answered_questions ELSE 0 END) as acc')
             ->get()
-            ->mapWithKeys(fn ($r) => [(int) $r->phase_id => ['bestScore' => (int) $r->best, 'completedMatches' => (int) $r->cnt]])
+            ->mapWithKeys(fn ($r) => [(int) $r->phase_id => ['bestScore' => (int) $r->best, 'completedMatches' => (int) $r->cnt, 'bestAccuracy' => (int) $r->acc]])
             ->all();
     }
 
@@ -71,7 +71,7 @@ class ProgressService
         foreach ($this->availablePhases($actor) as $p) {
             if ($p['phase']->id === $phaseId && ! $p['unlocked']) {
                 $r = $p['requirement'];
-                throw ApiException::rule('PHASE_LOCKED', "A fase {$p['phase']->number} está bloqueada. Conclua a fase {$r['previousPhaseNumber']} com pelo menos {$r['minScore']} pontos.");
+                throw ApiException::rule('PHASE_LOCKED', "A fase {$p['phase']->number} está bloqueada. Conclua a fase {$r['previousPhaseNumber']} com {$r['minScore']} pontos na Competição ou {$r['minAccuracy']}% de acertos.");
             }
         }
     }

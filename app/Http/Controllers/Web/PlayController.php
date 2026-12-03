@@ -27,14 +27,33 @@ class PlayController extends Controller
         return $request->user() ? Actor::player($request->user()) : Actor::guest($request->session()->get('guest_id'));
     }
 
+    public const MODE_SLUGS = ['treino' => GameMode::TRAINING, 'competicao' => GameMode::CHALLENGE];
+
+    /** Tela "Atividade": escolha do modo (Treino, Competição, Curiosidades) e missões. */
     public function activities(Request $request)
     {
         $actor = $this->actor($request);
 
         return view('student.activities', [
             'activities' => $this->stats->activitiesFor($request->user(), $actor),
+            'modes' => GameMode::query()->get()->keyBy('code'),
+            'explored' => $request->user()?->exploredRegions()->count() ?? 0,
+        ]);
+    }
+
+    /** Escolha do conteúdo e da dificuldade para o Treino ou a Competição. */
+    public function mode(Request $request, string $modo)
+    {
+        $actor = $this->actor($request);
+        $mode = GameMode::byCode(self::MODE_SLUGS[$modo]);
+
+        return view('student.mode', [
+            'slug' => $modo,
+            'mode' => $mode,
+            'activities' => $this->stats->activitiesFor($request->user(), $actor),
             'phases' => $this->progress->availablePhases($actor),
-            'modes' => GameMode::query()->orderBy('id')->get(),
+            'counts' => \App\Models\Question::query()->where('is_active', true)->groupBy('phase_id', 'difficulty')
+                ->selectRaw('phase_id, difficulty, COUNT(*) as c')->get()->groupBy('phase_id'),
         ]);
     }
 
@@ -58,12 +77,18 @@ class PlayController extends Controller
         if (! $match && ! $activity && (! $mode || ! $phase)) {
             return redirect()->route('activities')->with('status', 'Escolha uma atividade ou um modo e uma fase para jogar.');
         }
+        $phase ??= $activity?->phase;
         if ($mode?->code === GameMode::EXPLORATION) {
             return redirect()->route('explore');
         }
 
         $focusId = $match?->activity?->focus_region_id ?? $activity?->focus_region_id;
+        $currentPhase = $match?->phase ?? $phase;
+        if (! $focusId && $currentPhase && in_array($currentPhase->number, [4, 5], true)) {
+            $focusId = MapRegion::query()->where('iso_code', 'BRA')->value('id'); // fases do Brasil: mapa aproximado
+        }
         $focusIsos = $focusId ? MapRegion::query()->whereIn('id', MapRegion::query()->find($focusId)?->subtreeIds() ?? [])->whereNotNull('iso_code')->pluck('iso_code')->all() : [];
+        $difficulty = in_array($request->query('dificuldade'), ['EASY', 'MEDIUM', 'HARD'], true) ? $request->query('dificuldade') : null;
 
         return view('student.play', [
             'activity' => $activity ?? $match?->activity,
@@ -71,6 +96,7 @@ class PlayController extends Controller
             'mode' => $match?->mode ?? $mode ?? $activity?->mode,
             'phase' => $match?->phase ?? $phase ?? $activity?->phase,
             'focusIsos' => $focusIsos,
+            'difficulty' => $match?->difficulty ?? $difficulty,
             'defaultDevice' => config('amerimapa.default_device_id'),
         ]);
     }
@@ -84,6 +110,8 @@ class PlayController extends Controller
         return view('student.explore', [
             'explored' => $explored,
             'countriesTotal' => MapRegion::query()->where('type', 'COUNTRY')->count(),
+            'statesTotal' => MapRegion::query()->where('type', 'STATE')->count(),
+            'mode' => GameMode::byCode(GameMode::EXPLORATION),
             'defaultDevice' => config('amerimapa.default_device_id'),
         ]);
     }

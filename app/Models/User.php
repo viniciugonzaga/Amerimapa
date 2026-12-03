@@ -22,9 +22,27 @@ class User extends Authenticatable
     public const ROLES = [self::STUDENT, self::TEACHER, self::ADMIN];
 
     /** Avatares ilustrados (public/images/avatars/*.png) + avatares de cor com iniciais. */
-    public const IMAGE_AVATARS = ['menina', 'menino', 'professora'];
+    public const STUDENT_AVATARS = ['menina-1', 'menina-2', 'menina-3', 'menino-1', 'menino-2', 'menino-3'];
 
-    public const AVATARS = ['menina', 'menino', 'professora', 'sol', 'lua', 'estrela', 'onda', 'folha', 'raio', 'nuvem', 'flor'];
+    public const TEACHER_AVATARS = ['professora-1', 'professora-2', 'professora-3', 'professor-1', 'professor-2', 'professor-3'];
+
+    public const IMAGE_AVATARS = [...self::STUDENT_AVATARS, ...self::TEACHER_AVATARS];
+
+    /** Avatares ilustrados (public/images/avatars) + avatares de cor com iniciais (legado). */
+    public const AVATARS = [...self::IMAGE_AVATARS, 'sol', 'lua', 'estrela', 'onda', 'folha', 'raio', 'nuvem', 'flor'];
+
+    public static function randomAvatar(bool $staff = false): string
+    {
+        $list = $staff ? self::TEACHER_AVATARS : self::STUDENT_AVATARS;
+
+        return $list[array_rand($list)];
+    }
+
+    /** Avatares oferecidos na tela de perfil para este usuário. */
+    public function avatarChoices(): array
+    {
+        return $this->isStaff() ? [...self::TEACHER_AVATARS, ...self::STUDENT_AVATARS] : [...self::STUDENT_AVATARS, ...self::TEACHER_AVATARS];
+    }
 
     protected $table = 'players';
 

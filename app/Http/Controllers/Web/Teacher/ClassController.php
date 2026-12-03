@@ -67,7 +67,7 @@ class ClassController extends Controller
         ], [], ['name' => 'nome', 'email' => 'e-mail', 'password' => 'senha']);
         User::query()->create([
             'name' => $data['name'], 'email' => mb_strtolower($data['email']), 'password_hash' => $data['password'],
-            'role' => User::STUDENT, 'school_class_id' => $class->id, 'avatar' => ['menina', 'menino'][random_int(0, 1)],
+            'role' => User::STUDENT, 'school_class_id' => $class->id, 'avatar' => User::randomAvatar(),
         ]);
 
         return back()->with('status', 'Aluno(a) cadastrado(a) na turma!');

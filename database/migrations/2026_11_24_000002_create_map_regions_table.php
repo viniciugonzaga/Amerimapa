@@ -18,7 +18,8 @@ return new class extends Migration
             $table->string('hardware_pin', 20)->nullable()->unique();
             $table->enum('type', ['REGION', 'COUNTRY', 'STATE']);
             $table->foreignId('parent_id')->nullable()->constrained('map_regions')->restrictOnDelete();
-            $table->string('iso_code', 3)->nullable()->unique();   // liga a região ao desenho SVG
+            $table->string('iso_code', 8)->nullable()->unique();   // código do desenho SVG: BRA, CAN, BR-SP...
+            $table->string('abbreviation', 8)->nullable();        // sigla (UF dos estados)
             $table->string('capital', 120)->nullable();
             $table->string('language', 120)->nullable();
             $table->string('short_description', 255)->nullable();
@@ -28,10 +29,20 @@ return new class extends Migration
             $table->unique(['name', 'parent_id']);
             $table->index('type');
         });
+
+        // Curiosidades de cada região (modo Curiosidades e feedback do Treino). RN18, RN22
+        Schema::create('region_curiosities', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('region_id')->constrained('map_regions')->cascadeOnDelete();
+            $table->string('text', 500);
+            $table->unsignedInteger('sort_order')->default(0);
+            $table->timestamps();
+        });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('region_curiosities');
         Schema::dropIfExists('map_regions');
     }
 };

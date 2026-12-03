@@ -44,7 +44,7 @@
   <section class="card soft-yellow">
     <div class="card-title"><h3><x-icon name="bulb" style="color:var(--yellow)" /> Vamos revisar?</h3></div>
     @if ($r = $s['review'])
-      <div class="act"><img src="{{ asset('images/ilustracao-revisar.png') }}" alt="" style="width:96px;border-radius:12px"><div><b>{{ $r->title }}</b><p class="small muted">Seu melhor resultado foi {{ $r->best_percent }}%. Pratique mais uma vez para avançar!</p></div></div>
+      <div class="act"><img class="thumb-map" src="{{ asset('images/imagem_mapa.png') }}" alt="" style="width:110px"><div><b>{{ $r->title }}</b><p class="small muted">Seu melhor resultado foi {{ $r->best_percent }}%. Pratique mais uma vez para avançar!</p></div></div>
       <a class="btn btn-primary btn-block" href="{{ route('play', ['atividade' => $r->id, 'modo' => \App\Models\GameMode::byCode('TRAINING')?->id]) }}"><x-icon name="play" class="fill" /> Revisar conteúdo</a>
     @else
       <p class="muted">Conclua uma atividade e eu sugiro o que revisar.</p>

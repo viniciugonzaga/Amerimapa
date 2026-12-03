@@ -33,8 +33,10 @@ Route::post('/sair', [AuthController::class, 'logout'])->name('logout');
 // ─── Jogo: aluno, professor ou visitante (RN01) ─────────────────────────────
 Route::middleware('player.or.guest')->group(function () {
     Route::get('/atividades', [PlayController::class, 'activities'])->name('activities');
+    Route::get('/atividades/{modo}', [PlayController::class, 'mode'])->name('activities.mode')->whereIn('modo', ['treino', 'competicao']);
     Route::get('/jogar', [PlayController::class, 'play'])->name('play');
-    Route::get('/explorar', [PlayController::class, 'explore'])->name('explore');
+    Route::get('/curiosidades', [PlayController::class, 'explore'])->name('explore');
+    Route::redirect('/explorar', '/curiosidades');
     Route::get('/partidas/{match}/resultado', [PlayController::class, 'result'])->name('match.result')->whereNumber('match');
 });
 

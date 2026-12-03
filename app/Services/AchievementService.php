@@ -23,14 +23,13 @@ class AchievementService
             ->where('explored_regions.player_id', $player->id)
             ->get(['map_regions.id', 'map_regions.type', 'map_regions.parent_id']);
 
-        $regions = $explored->map(fn ($r) => $r->type === 'REGION' ? $r->id : $r->parent_id)->filter()->unique();
-
         return [
             'MATCHES_COMPLETED' => (clone $completed)->count(),
             'TOTAL_POINTS' => (int) GameMatch::query()->where('player_id', $player->id)->sum('total_score'),
             'BEST_STREAK' => (int) GameMatch::query()->where('player_id', $player->id)->max('best_streak'),
             'COUNTRIES_EXPLORED' => $explored->where('type', 'COUNTRY')->count(),
-            'REGIONS_EXPLORED' => $regions->count(),
+            'REGIONS_EXPLORED' => $explored->where('type', 'REGION')->whereNull('parent_id')->count(),
+            'STATES_EXPLORED' => $explored->where('type', 'STATE')->count(),
             'PHASES_COMPLETED' => (clone $completed)->distinct()->count('phase_id'),
         ];
     }
@@ -81,7 +80,8 @@ class AchievementService
     /** Registra que o jogador conheceu uma região (modo Exploração ou acerto). */
     public function markExplored(User $player, MapRegion $region): array
     {
-        $ids = array_merge([$region->id], $region->type === 'COUNTRY' && $region->parent_id ? [$region->parent_id] : []);
+        // A região tocada e todas acima dela (ex.: Bahia -> Região Nordeste -> Brasil -> América do Sul)
+        $ids = array_merge([$region->id], $region->ancestorIds());
         foreach ($ids as $id) {
             DB::table('explored_regions')->insertOrIgnore([
                 'player_id' => $player->id, 'region_id' => $id, 'first_explored_at' => now(),

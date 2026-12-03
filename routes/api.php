@@ -33,6 +33,7 @@ Route::prefix('auth')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:20,1');
     Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
     Route::post('/guest', [AuthController::class, 'guest'])->middleware('throttle:30,1');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
     Route::get('/me', [AuthController::class, 'me'])->middleware('api.auth');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('api.auth');
 });
@@ -40,6 +41,8 @@ Route::prefix('auth')->group(function () {
 Route::get('/regions', [RegionController::class, 'index']);
 Route::get('/regions/pin/{pin}', [RegionController::class, 'byPin']);
 Route::get('/regions/{id}', [RegionController::class, 'show'])->whereNumber('id');
+Route::get('/regions/{id}/info', [RegionController::class, 'info'])->whereNumber('id');
+Route::get('/avatars', [DashboardController::class, 'avatars']);
 Route::get('/categories', [CategoryController::class, 'index']);
 Route::get('/categories/{id}', [CategoryController::class, 'show'])->whereNumber('id');
 Route::get('/phases', [PhaseController::class, 'index']);
@@ -125,6 +128,8 @@ Route::middleware('api.auth')->group(function () {
         Route::delete('/classes/{id}', [SchoolClassController::class, 'destroy'])->whereNumber('id');
 
         Route::get('/dashboard/teacher', [DashboardController::class, 'teacher']);
+        Route::get('/notifications', [DashboardController::class, 'notifications']);
+        Route::get('/reports/classes/{id}', [DashboardController::class, 'classReport'])->whereNumber('id');
 
         Route::delete('/matches/{id}', [MatchController::class, 'destroy'])->middleware('api.staff:admin')->whereNumber('id');
     });
