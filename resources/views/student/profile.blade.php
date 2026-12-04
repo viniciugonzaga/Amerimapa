@@ -58,7 +58,7 @@
     <section class="card">
       <div class="card-title"><h3><x-icon name="hand" style="color:var(--yellow)" /> Como usar o mapa tátil</h3></div>
       <div class="row wrap" style="align-items:center">
-        <img class="illus" src="{{ asset('images/ilustracoes/mapa-tatil.png') }}" alt="Criança tocando no mapa tátil" style="width:200px">
+        <x-map-scene size="xs" :avatars="false" style="width:210px" />
         <div class="grow">
           <p>Toque na região indicada para responder às perguntas. O mapa acende <b style="color:var(--green)">verde</b> no acerto, <b style="color:#c58b00">amarelo</b> para tentar de novo e <b style="color:var(--red)">vermelho</b> quando a pergunta termina.</p>
           <button class="btn btn-outline" type="button" data-speak="Bem-vindo ao AmeriMapa! Para responder, ouça a pergunta e toque no país certo no mapa tátil. Se o mapa acender verde, você acertou! Amarelo quer dizer: tente de novo. Você também pode tocar no mapa da tela."><x-icon name="volume" /> Ouvir tutorial</button>
@@ -92,6 +92,20 @@
 
     @unless ($user->isStaff())
     <section class="card">
+      <div class="card-title"><h3><x-icon name="users" style="color:var(--purple)" /> Minha turma</h3></div>
+      @if ($user->schoolClass)
+        <p class="bold" style="margin:0 0 10px">Você está na <span class="chip purple">{{ $user->schoolClass->name }} · {{ $user->schoolClass->grade }}</span></p>
+      @else
+        <p class="small muted">Você ainda não está em uma turma. Peça o código ao seu professor.</p>
+      @endif
+      <form method="POST" action="{{ route('profile.class') }}" class="row">
+        @csrf @method('PUT')
+        <input class="input" name="class_code" maxlength="8" placeholder="Código da turma" required aria-label="Código da turma" style="text-transform:uppercase;letter-spacing:.15em">
+        <button class="btn btn-primary" type="submit">{{ $user->schoolClass ? 'Trocar' : 'Entrar' }}</button>
+      </form>
+    </section>
+
+    <section class="card">
       <div class="card-title"><h3><x-icon name="star" style="color:var(--yellow)" /> Meu resumo</h3></div>
       <div class="grid g-3" style="gap:8px">
         <a class="stat yellow" href="{{ route('progress') }}"><div><div class="val">{{ number_format((int) $user->matches()->sum('total_score'), 0, ',', '.') }}</div><div class="lbl">pontos</div></div></a>
@@ -100,6 +114,16 @@
       </div>
     </section>
     @endunless
+
+    <details class="card danger-zone">
+      <summary class="bold" style="cursor:pointer;color:var(--red)"><x-icon name="trash" /> Excluir minha conta</summary>
+      <p class="small muted" style="margin-top:10px">Isso apaga sua conta, suas partidas e conquistas. Não dá para desfazer.</p>
+      <form method="POST" action="{{ route('profile.destroy') }}" class="row" data-confirm="Tem certeza? Sua conta será apagada para sempre.">
+        @csrf @method('DELETE')
+        <input class="input" type="password" name="password_confirm" placeholder="Digite sua senha" required aria-label="Senha" autocomplete="current-password">
+        <button class="btn btn-danger" type="submit">Excluir</button>
+      </form>
+    </details>
 
     <form method="POST" action="{{ route('logout') }}">
       @csrf

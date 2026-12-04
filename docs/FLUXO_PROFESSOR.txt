@@ -1,0 +1,193 @@
+=====================================================================
+  AMERIMAPA — FLUXO DO PROFESSOR
+  Tudo o que o professor pode acessar, o que faz em cada tela e o que
+  cada função envolve.
+=====================================================================
+
+LEGENDA
+  [TELA]  endereço no navegador        (API) rota equivalente em /api/v1
+  →       leva para                    ⚙       regra aplicada
+  ★       só para o administrador (coordenação)
+
+
+---------------------------------------------------------------------
+0. VISÃO GERAL DO CAMINHO
+---------------------------------------------------------------------
+
+  Criar conta de professor (com código) / Entrar
+          │
+          ▼
+       PAINEL (/professor)
+          │
+   ┌──────┼──────────┬────────────┬──────────────┬─────────────┬──────────────┐
+ TURMAS  ATIVIDADES  PERGUNTAS   DESEMPENHO    RELATÓRIOS   DISPOSITIVO   REGIÕES/PINOS
+   │        │                                                IoT (ESP32)
+ alunos   Modo Sala de Aula → JOGAR (tela projetada + mapa tátil)
+ códigos
+
+  Barra de navegação do professor: Painel · Turmas · Atividades ·
+  Perguntas · Desempenho · Relatórios · Dispositivo (+ busca e sino de
+  notificações no topo).
+
+
+---------------------------------------------------------------------
+1. CRIAR CONTA E ENTRAR
+---------------------------------------------------------------------
+
+[TELA] /cadastro?perfil=professor       (API) POST /auth/register
+  • Escolhe "Sou professor", preenche nome, e-mail, senha e o
+    CÓDIGO DE PROFESSOR (fornecido pela coordenação; fica no .env em
+    TEACHER_SIGNUP_CODE, padrão PROFESSOR-AMERIMAPA).
+  ⚙ Código errado → a conta NÃO é criada (aviso no campo / API 403).
+    Isso impede que um aluno crie conta de professor.
+  • Conta criada → vai direto para o Painel.
+  (API) body: {name, email, password, role:"TEACHER", teacherCode}
+
+[TELA] /entrar → professor vai para /professor.
+  ⚙ Professor que abre /inicio é levado para o Painel.
+
+
+---------------------------------------------------------------------
+2. PAINEL  [TELA] /professor
+---------------------------------------------------------------------
+  • Cartões: turmas ativas, alunos cadastrados, atividades criadas e
+    média de acertos (com o crescimento dos últimos 7 dias); gráficos
+    com seletor de período.
+  • "Desempenho da turma" (gráfico) e "Atividades recentes".
+  • Turmas com média de cada uma.
+  • Acesso rápido: Criar atividade, Gerenciar turmas, Relatórios,
+    Modo Sala de Aula, Dispositivo IoT.
+  • Status do mapa físico (online/offline, bateria, firmware).
+  • Ranking geral dos alunos.
+  • Sino de notificações: pedidos de nova senha (fixados no topo),
+    conquistas e partidas recentes; "marcar como lidas".
+  (API) GET /dashboard/teacher · GET /notifications
+
+
+---------------------------------------------------------------------
+3. TURMAS  [TELA] /professor/turmas
+---------------------------------------------------------------------
+  • Criar turma: nome, ano/série, cor.
+  ⚙ Cada turma ganha um CÓDIGO DE 6 CARACTERES (ex.: 2HZ4GS) mostrado
+    no cartão. O professor passa o código para os alunos, que o usam
+    no cadastro ou no Perfil → "Minha turma".
+  • Abrir turma  [TELA] /professor/turmas/{id}:
+      - Editar nome/série/cor, Excluir turma.
+      - "Novo aluno": cadastrar aluno direto na turma (nome, e-mail,
+        senha).
+      - Lista de alunos com pontos, partidas, % de acertos; editar
+        aluno (nome, apelido, e-mail, turma, nova senha) ou remover.
+      - Etiqueta "pediu nova senha" quando o aluno usou "Esqueci a
+        senha" → o professor define a nova senha ali mesmo.
+      - Acertos dos últimos 7 dias e atividades da turma.
+  (API) GET/POST /classes · GET/PATCH/DELETE /classes/{id}
+        GET/POST /players · PATCH/DELETE /players/{id}
+
+
+---------------------------------------------------------------------
+4. ATIVIDADES  [TELA] /professor/atividades
+---------------------------------------------------------------------
+  • Lista de atividades (gerais e por turma), ativar/desativar,
+    editar, excluir.
+  • Nova/Editar atividade  [TELA] /professor/atividades/nova:
+      título, descrição, fase (nível), modo de jogo (Treino /
+      Competição / Sala de Aula), turma (ou todas), região para
+      aproximar o mapa, duração estimada, pontos de recompensa, ícone
+      e a seleção das perguntas (filtro + "marcar visíveis").
+  ⚙ A atividade aparece para os alunos da turma em "Missões", com
+    "Treinar" e "Competir".
+  (API) GET/POST /activities · GET/PATCH/DELETE /activities/{id}
+
+  4.1 MODO SALA DE AULA (dentro de Atividades)
+      O que é: competição conduzida pelo professor com a turma toda.
+      O que o professor faz:
+        1. Liga o mapa tátil (aparece "online" em Dispositivo).
+        2. Escolhe a atividade e clica "Iniciar aula".
+        3. Projeta a tela; a pergunta é lida em voz alta; um aluno por
+           vez toca o mapa tátil.
+        4. O mapa acende verde/vermelho e a tela mostra a curiosidade.
+      O que leva / regras:
+        ⚙ 40 segundos por pergunta, 1 tentativa, vale pontos;
+        ⚙ professor não tem fases bloqueadas (abre qualquer fase);
+        ⚙ partida fica no histórico/relatórios.
+
+
+---------------------------------------------------------------------
+5. PERGUNTAS  [TELA] /professor/perguntas
+---------------------------------------------------------------------
+  • Banco com 169 perguntas ativas: as 62 oficiais do documento
+    AMERIMAPA-Frases (35 países + 27 estados) + regiões, localização
+    de países/estados e grandes desafios.
+  • Filtros por fase, dificuldade, categoria e busca por texto.
+  • Nova/Editar pergunta: enunciado, dificuldade (Fácil/Médio/Difícil),
+    região-resposta (país, região ou estado), fase, categoria, áudio
+    (MP3 do DFPlayer), ativa/inativa.
+  ⚙ Pergunta já respondida em partidas é desativada em vez de apagada
+    (o histórico dos alunos continua correto).
+  (API) GET/POST /questions · GET/PATCH/DELETE /questions/{id}
+
+
+---------------------------------------------------------------------
+6. DESEMPENHO  [TELA] /professor/desempenho
+---------------------------------------------------------------------
+  • Filtro por turma.
+  • Ranking da turma (pontos, acertos, partidas).
+  • Acertos por dia (gráfico).
+  • "Onde a turma mais erra": regiões/perguntas com mais erros →
+    ideia de revisão no Treino.
+
+
+---------------------------------------------------------------------
+7. RELATÓRIOS  [TELA] /professor/relatorios
+---------------------------------------------------------------------
+  • Tabela por aluno (filtro por turma): turma, partidas, concluídas,
+    pontos, % de acertos, melhor sequência e última partida.
+  • "Exportar CSV" (abre no Excel/Planilhas).  [/professor/relatorios/exportar]
+  (API) GET /reports/classes/{id}
+
+
+---------------------------------------------------------------------
+8. DISPOSITIVO IoT  [TELA] /professor/dispositivo
+---------------------------------------------------------------------
+  • Mapas cadastrados: online/offline (batimento a cada poucos
+    segundos), bateria, firmware, sensores, partida ligada.
+  • Últimos eventos (toques, partidas iniciadas/terminadas).
+  • "Como conectar o ESP32" (Wi-Fi, URL da API, chave do dispositivo).
+  ⚙ Partida só é ligada ao mapa se ele estiver online (DEVICE_OFFLINE).
+  ⚙ Toque com partida ligada → responde a pergunta (LED verde/amarelo/
+    vermelho + áudio). Sem partida → devolve a ficha de curiosidade.
+  (API) GET /hardware/status · POST /hardware/bind-match · /unbind
+        GET /hardware/events/poll · ESP32: POST /hardware/heartbeat,
+        POST /hardware/touches (com X-Device-Key)
+
+
+---------------------------------------------------------------------
+9. REGIÕES E PINOS  [TELA] /professor/regioes
+---------------------------------------------------------------------
+  • Árvore: América do Norte/Central/Sul › países › (Brasil) regiões ›
+    estados, cada um com o pino do mapa físico (placa 5A–5H, eletrodo
+    00–11). 62 áreas tocáveis.
+  • Editar nome, tipo, região-pai, capital, idioma, sigla, pino e texto
+    da ficha; "Nova região" (ex.: incluir um novo estado — RN22).
+  ⚙ Pino repetido ou fora do formato é recusado.
+  (API) GET/POST /regions · PATCH/DELETE /regions/{id}
+
+
+---------------------------------------------------------------------
+10. BUSCA, PERFIL E SAIR
+---------------------------------------------------------------------
+  • Busca no topo  [/professor/buscar?q=]: alunos, turmas e atividades.
+  • Perfil  [/perfil]: avatar (professor/professora), nome, apelido,
+    e-mail, senha, acessibilidade, excluir conta (o último
+    administrador não pode ser excluído). Sair.
+
+★ PROFESSORES  [TELA] /professor/professores  (só administrador)
+  • Cadastrar, editar e remover professores.
+  ⚙ Professor comum recebe 403 nesta tela.
+
+
+---------------------------------------------------------------------
+11. O QUE O PROFESSOR NÃO FAZ
+---------------------------------------------------------------------
+  • Apagar partidas (só administrador — API 403).
+  • Gerenciar outros professores (só administrador).

@@ -24,7 +24,7 @@
       <div class="ico c-{{ $class->color }}"><x-icon name="users" /></div>
       <h3 style="margin:0">{{ $class->name }}</h3>
       <div class="muted small">{{ $class->grade ?: 'Sem série' }}</div>
-      <div class="row between" style="margin-top:10px"><span class="chip">{{ $class->students_count }} alunos</span><x-icon name="arrow-right" /></div>
+      <div class="row between" style="margin-top:10px"><span class="chip">{{ $class->students_count }} alunos</span><span class="code-tag tiny">{{ $class->join_code }}</span></div>
     </a>
   @empty
     <div class="card empty" style="grid-column:1/-1"><x-icon name="users" />Você ainda não tem turmas. Clique em <b>Nova turma</b>.</div>

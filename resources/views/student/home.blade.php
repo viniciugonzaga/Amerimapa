@@ -5,19 +5,19 @@
 <div class="stack">
   <section class="card soft-blue hero-card">
     <div>
-      <h1 style="font-size:2.4rem">Olá, {{ $me->displayName() }}!</h1>
+      <h1 style="font-size:2.5rem">Olá, <span class="scribble">{{ $me->displayName() }}</span>!</h1>
       <p style="font-size:1.15rem" class="bold muted">Vamos explorar a América hoje?</p>
       <div class="row wrap">
         <a class="btn btn-primary" href="{{ route('activities') }}"><x-icon name="clipboard" /> Ver atividades</a>
         <a class="btn btn-outline" href="{{ route('explore') }}"><x-icon name="bulb" /> Curiosidades</a>
       </div>
     </div>
-    <img class="art illus" src="{{ asset('images/ilustracoes/menina-explorando.png') }}" alt="Menina explorando o mapa da América" style="width:320px">
+    <x-map-scene class="art" size="sm" />
   </section>
 
   <div class="grid g-main">
     @php($m = $s['nextMission'])
-    <section class="card soft-yellow">
+    <section class="card soft-yellow taped">
       <span class="chip orange"><x-icon name="target" /> Sua próxima missão</span>
       @if ($m)
         <div class="row" style="align-items:flex-start;margin-top:10px">
@@ -44,7 +44,7 @@
           <h3 style="margin:0">Progresso geral</h3>
           <p class="small muted">concluído</p>
           <div class="grid g-3" style="gap:8px">
-            <div class="stat yellow tight" style="padding:8px"><div><div class="val" style="font-size:1.15rem">{{ number_format($s['points'], 0, ',', '.') }}</div><div class="lbl">pontos</div></div></div>
+            <div class="stat yellow tight" style="padding:8px"><div><div class="val" style="font-size:1.15rem" data-count="{{ $s['points'] }}">{{ number_format($s['points'], 0, ',', '.') }}</div><div class="lbl">pontos</div></div></div>
             <div class="stat blue" style="padding:8px"><div><div class="val" style="font-size:1.15rem">{{ $s['activitiesDone'] }}<small class="small"> de {{ $s['activitiesTotal'] }}</small></div><div class="lbl">atividades</div></div></div>
             <div class="stat green" style="padding:8px"><div><div class="val" style="font-size:1.15rem">{{ $s['achievementsUnlocked'] }}</div><div class="lbl">conquistas</div></div></div>
           </div>

@@ -72,11 +72,11 @@ class ContentSeeder extends Seeder
     ];
 
     public const BRAZIL_REGIONS = [
-        'Norte' => ['BR-N', 'A maior região do Brasil, onde fica a maior parte da Floresta Amazônica.'],
-        'Nordeste' => ['BR-NE', 'É a região com mais estados: nove! Tem um litoral cheio de praias.'],
-        'Centro-Oeste' => ['BR-CO', 'Abriga Brasília, a capital do país, e boa parte do Pantanal.'],
-        'Sudeste' => ['BR-SE', 'É a região mais populosa do Brasil.'],
-        'Sul' => ['BR-S', 'É a região mais fria do Brasil; em algumas cidades pode até nevar.'],
+        'Norte' => ['BRR-N', 'A maior região do Brasil, onde fica a maior parte da Floresta Amazônica.'],
+        'Nordeste' => ['BRR-NE', 'É a região com mais estados: nove! Tem um litoral cheio de praias.'],
+        'Centro-Oeste' => ['BRR-CO', 'Abriga Brasília, a capital do país, e boa parte do Pantanal.'],
+        'Sudeste' => ['BRR-SE', 'É a região mais populosa do Brasil.'],
+        'Sul' => ['BRR-S', 'É a região mais fria do Brasil; em algumas cidades pode até nevar.'],
     ];
 
     /** [UF, nome, região, capital, dificuldade, curiosidade] — a ordem define os pinos 5C:11 em diante */
@@ -153,8 +153,18 @@ class ContentSeeder extends Seeder
 
     private int $audioTrack = 100;
 
+    /** Banco oficial da equipe (docs/AMERIMAPA-Frases.docx): pergunta, resposta e curiosidade de cada local. */
+    private array $bank;
+
+    public static function bank(): array
+    {
+        return require database_path('seeders/data/banco_perguntas.php');
+    }
+
     public function run(): void
     {
+        $this->bank = self::bank();
+
         DB::transaction(function () {
             $categories = $this->categories();
             $phases = $this->phases();
@@ -197,9 +207,9 @@ class ContentSeeder extends Seeder
         foreach ([
             [1, 'Regiões', 'As 3 regiões das Américas e as 5 regiões do Brasil.', 0],
             [2, 'Países das Américas', 'Encontre os 35 países no mapa.', 30],
-            [3, 'Capitais das Américas', 'Qual país tem esta capital?', 50],
+            [3, 'Perguntas das Américas', 'O banco oficial de perguntas sobre os 35 países.', 50],
             [4, 'Estados do Brasil', 'Encontre as 27 unidades federativas.', 50],
-            [5, 'Capitais do Brasil', 'Qual estado tem esta capital?', 60],
+            [5, 'Perguntas do Brasil', 'O banco oficial de perguntas sobre os 27 estados.', 60],
             [6, 'Grandes desafios', 'Curiosidades para quem já é craque.', 80],
         ] as [$number, $title, $description, $min]) {
             $ids[$number] = Phase::query()->updateOrCreate(['number' => $number], [
@@ -220,6 +230,7 @@ class ContentSeeder extends Seeder
             ['CLASSROOM', 'Sala de Aula', 'Competição conduzida pelo professor com a turma toda: 40 segundos por pergunta.', true, 40, 1, 10, true, false, true],
         ];
         foreach ($modes as [$code, $name, $desc, $timed, $limit, $attempts, $perMatch, $scored, $speed, $streak]) {
+            $desc = $this->bank['modos'][$code]['Frase de apresentação'] ?? $desc;
             GameMode::query()->updateOrCreate(['code' => $code], [
                 'name' => $name, 'description' => $desc, 'is_timed' => $timed, 'time_limit_seconds' => $limit,
                 'max_attempts' => $attempts, 'questions_per_match' => $perMatch, 'is_scored' => $scored,
@@ -254,9 +265,12 @@ class ContentSeeder extends Seeder
                 'abbreviation' => $iso, 'capital' => $capital, 'language' => $language,
                 'short_description' => "Capital: {$capital}. Idioma oficial: {$language}.", 'info' => $facts[0],
             ])->id;
-            $this->curiosities($ids[$name], $facts);
+            $official = $this->bank['locais'][$name][2] ?? null;
+            $this->curiosities($ids[$name], $official ? [$official] : $facts);
+            MapRegion::query()->whereKey($ids[$name])->update(['info' => $official ?? $facts[0]]);
         }
 
+        // Códigos das regiões do Brasil: BRR-* (não podem colidir com as UFs BR-*; ex.: BR-SE é Sergipe)
         foreach (self::BRAZIL_REGIONS as $name => [$code, $fact]) {
             $ids['BR:'.$name] = MapRegion::query()->updateOrCreate(['iso_code' => $code], [
                 'name' => 'Região '.$name, 'type' => 'REGION', 'parent_id' => $ids['Brasil'],
@@ -271,7 +285,9 @@ class ContentSeeder extends Seeder
                 'abbreviation' => $uf, 'capital' => $capital, 'language' => 'português',
                 'short_description' => "{$uf} · Capital: {$capital}. Região {$region}.", 'info' => $fact,
             ])->id;
-            $this->curiosities($ids[$name], [$fact]);
+            $official = $this->bank['locais'][$name][2] ?? $fact;
+            $this->curiosities($ids[$name], [$official]);
+            MapRegion::query()->whereKey($ids[$name])->update(['info' => $official]);
         }
 
         return $ids;
@@ -313,19 +329,33 @@ class ContentSeeder extends Seeder
         foreach (self::COUNTRIES as [, $name, , , , $difficulty]) {
             $this->question(self::find($name), $difficulty, $regions[$name], $phases[2], $categories['Países']);
         }
-        foreach (self::COUNTRIES as [, $name, , $capital, , $difficulty]) {
-            $this->question("Toque no país cuja capital é {$capital}", $difficulty === 'EASY' ? 'MEDIUM' : 'HARD', $regions[$name], $phases[3], $categories['Capitais']);
+        $official3 = [];
+        foreach (self::COUNTRIES as [, $name, , , , $difficulty]) {
+            $prompt = $this->bank['locais'][$name][0];
+            $official3[] = $prompt;
+            $this->question($prompt, $difficulty, $regions[$name], $phases[3], $categories['Capitais']);
         }
+        $this->retireOld($phases[3], $official3);
         foreach (self::STATES as [$uf, $name, , , $difficulty]) {
             $this->question(self::find($name)." ({$uf})", $difficulty, $regions[$name], $phases[4], $categories['Estados do Brasil']);
         }
-        foreach (self::STATES as [, $name, , $capital, $difficulty]) {
-            $prompt = $name === 'Distrito Federal' ? 'Toque onde fica Brasília, a capital do Brasil' : "Toque no estado cuja capital é {$capital}";
-            $this->question($prompt, $difficulty === 'EASY' ? 'MEDIUM' : 'HARD', $regions[$name], $phases[5], $categories['Capitais do Brasil']);
+        $official5 = [];
+        foreach (self::STATES as [, $name, , , $difficulty]) {
+            $prompt = $this->bank['locais'][$name][0];
+            $official5[] = $prompt;
+            $this->question($prompt, $difficulty, $regions[$name], $phases[5], $categories['Capitais do Brasil']);
         }
+        $this->retireOld($phases[5], $official5);
         foreach (self::CHALLENGES as [$prompt, $answer, $difficulty]) {
             $this->question($prompt, $difficulty, $regions[$answer], $phases[6], $categories['Curiosidades']);
         }
+    }
+
+    /** Perguntas antigas da fase que não estão mais no banco oficial: apaga (ou desativa, se já foram jogadas). */
+    private function retireOld(int $phaseId, array $keep): void
+    {
+        Question::query()->where('phase_id', $phaseId)->whereNotIn('prompt', $keep)->get()
+            ->each(fn (Question $q) => $q->answers()->exists() ? $q->update(['is_active' => false]) : $q->delete());
     }
 
     private function achievements(): void
@@ -361,9 +391,9 @@ class ContentSeeder extends Seeder
             ['Regiões das Américas e do Brasil', 'Encontre as grandes regiões no mapa tátil.', 1, null, 'globe', 3, 50, $phase(1)],
             ['América do Sul: países e capitais', 'Encontre os países no mapa tátil.', 2, 'América do Sul', 'map', 5, 100, $byRegion('América do Sul', [2, 3])],
             ['América do Norte e Central', 'Localize os países do norte, do istmo e do Caribe.', 2, null, 'compass', 6, 120, array_merge($byRegion('América do Norte', [2]), $byRegion('América Central', [2]))],
-            ['Capitais das Américas', 'Qual país tem esta capital?', 3, null, 'flag', 8, 150, $phase(3)],
+            ['Perguntas das Américas', 'Capitais e características dos 35 países.', 3, null, 'flag', 8, 150, $phase(3)],
             ['Estados do Brasil', 'Encontre as 27 unidades federativas.', 4, 'Brasil', 'pin', 8, 150, $phase(4)],
-            ['Capitais do Brasil', 'Qual estado tem esta capital?', 5, 'Brasil', 'star', 8, 150, $phase(5)],
+            ['Perguntas do Brasil', 'Capitais e características dos 27 estados.', 5, 'Brasil', 'star', 8, 150, $phase(5)],
             ['Grandes desafios', 'Curiosidades das Américas para quem já é craque.', 6, null, 'trophy', 10, 200, $phase(6)],
         ];
         foreach ($list as [$title, $desc, $phaseNumber, $focus, $icon, $minutes, $reward, $questionIds]) {
@@ -374,6 +404,6 @@ class ContentSeeder extends Seeder
             ]);
             $activity->questions()->sync($questionIds);
         }
-        Activity::query()->whereNull('school_class_id')->whereIn('title', ['Regiões da América', 'Ilhas do Caribe'])->doesntHave('matches')->delete();
+        Activity::query()->whereNull('school_class_id')->whereIn('title', ['Regiões da América', 'Ilhas do Caribe', 'Capitais das Américas', 'Capitais do Brasil'])->doesntHave('matches')->delete();
     }
 }

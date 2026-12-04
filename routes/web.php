@@ -21,11 +21,11 @@ Route::get('/docs/api', [PageController::class, 'apiDocs'])->name('docs.api');
 
 Route::middleware('guest')->group(function () {
     Route::get('/entrar', [AuthController::class, 'showLogin'])->name('login');
-    Route::post('/entrar', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::post('/entrar', [AuthController::class, 'login'])->middleware('throttle:10,1,web-login');
     Route::get('/cadastro', [AuthController::class, 'showRegister'])->name('register');
-    Route::post('/cadastro', [AuthController::class, 'register'])->middleware('throttle:10,1');
+    Route::post('/cadastro', [AuthController::class, 'register'])->middleware('throttle:10,1,web-register');
     Route::get('/esqueci-senha', [AuthController::class, 'forgot'])->name('password.request');
-    Route::post('/esqueci-senha', [AuthController::class, 'requestReset'])->name('password.email')->middleware('throttle:5,1');
+    Route::post('/esqueci-senha', [AuthController::class, 'requestReset'])->name('password.email')->middleware('throttle:5,1,web-forgot');
 });
 Route::post('/visitante', [AuthController::class, 'guest'])->name('guest.start');
 Route::post('/sair', [AuthController::class, 'logout'])->name('logout');
@@ -46,6 +46,8 @@ Route::middleware(['auth', 'player.or.guest'])->group(function () {
     Route::put('/perfil', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/perfil/acessibilidade', [ProfileController::class, 'preferences'])->name('profile.preferences');
     Route::put('/perfil/senha', [ProfileController::class, 'password'])->name('profile.password');
+    Route::put('/perfil/turma', [ProfileController::class, 'joinClass'])->name('profile.class');
+    Route::delete('/perfil', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     Route::middleware('role:student')->group(function () {
         Route::get('/inicio', [StudentController::class, 'home'])->name('student.home');

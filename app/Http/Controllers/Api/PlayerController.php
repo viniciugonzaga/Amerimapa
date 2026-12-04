@@ -159,6 +159,21 @@ class PlayerController extends ApiController
         ]);
     }
 
+    /** POST /players/{id}/join-class { classCode } — o aluno entra na turma do professor. */
+    public function joinClass(Request $request, int $id)
+    {
+        $player = $this->findAccessible($request, $id);
+        $data = $request->validate(['classCode' => 'required|string|max:8']);
+        if (! $player->isStudent()) {
+            throw ApiException::rule('NOT_A_STUDENT', 'Só alunos entram em turmas pelo código.');
+        }
+        $class = \App\Models\SchoolClass::findByCode($data['classCode'])
+            ?? throw ApiException::rule('INVALID_CLASS_CODE', 'Código de turma não encontrado.');
+        $player->update(['school_class_id' => $class->id]);
+
+        return $this->ok($player->refresh()->toApi() + ['schoolClass' => ['id' => $class->id, 'name' => $class->name, 'grade' => $class->grade]]);
+    }
+
     public function preferences(Request $request, int $id)
     {
         return $this->ok($this->findAccessible($request, $id)->prefs()->toApi());

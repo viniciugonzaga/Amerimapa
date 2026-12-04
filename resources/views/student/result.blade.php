@@ -4,18 +4,20 @@
 @php
     $acc = $match->accuracy() ?? 0;
     $resultLabels = ['CORRECT' => ['Acertou', 'green', 'check'], 'WRONG' => ['Errou', 'red', 'x'], 'TIMEOUT' => ['Tempo esgotado', 'orange', 'clock'], 'SKIPPED' => ['Pulada', 'gray', 'skip']];
+    $official = config('amerimapa.mode_texts.'.$match->mode->code.'.Mensagem de conclusão');
     $message = $acc >= 90 ? 'Incrível! Você é um(a) craque da geografia!' : ($acc >= 60 ? 'Muito bem! Continue praticando!' : 'Cada passo importa! Vamos treinar mais?');
 @endphp
 
 @section('content')
-<div class="stack" data-speak-on-load="{{ $message }} Você fez {{ $match->total_score }} pontos e acertou {{ $match->correct_count }} perguntas.">
+<div class="stack" @if($acc >= 60) data-confetti @endif data-speak-on-load="{{ $official ?? $message }} {{ $message }} Você fez {{ $match->total_score }} pontos e acertou {{ $match->correct_count }} perguntas.">
   <section class="card soft-blue hero-card">
     <div>
       <span class="chip {{ $match->status === 'COMPLETED' ? 'green' : 'gray' }}">{{ $match->status === 'COMPLETED' ? 'Partida concluída' : 'Partida encerrada' }}</span>
       <h1 style="margin-top:10px">{{ $message }}</h1>
+      @if ($official)<p class="bold" style="color:var(--ink-soft)">{{ $official }}</p>@endif
       <p class="muted bold">{{ $match->activity?->title ?? 'Fase '.$match->phase->number.' — '.$match->phase->title }} · {{ $match->mode->name }}</p>
       <div class="grid g-3" style="max-width:520px">
-        <div class="stat yellow"><div class="ico"><x-icon name="star" /></div><div><div class="val">{{ $match->total_score }}</div><div class="lbl">pontos</div></div></div>
+        <div class="stat yellow"><div class="ico"><x-icon name="star" /></div><div><div class="val" data-count="{{ $match->total_score }}">{{ $match->total_score }}</div><div class="lbl">pontos</div></div></div>
         <div class="stat green"><div class="ico"><x-icon name="check-circle" /></div><div><div class="val">{{ $match->correct_count }}</div><div class="lbl">acertos</div></div></div>
         <div class="stat orange"><div class="ico"><x-icon name="fire" /></div><div><div class="val">{{ $match->best_streak }}</div><div class="lbl">melhor sequência</div></div></div>
       </div>

@@ -26,4 +26,15 @@ return [
     */
     'seed_admin_email' => env('SEED_ADMIN_EMAIL', 'admin@amerimapa.com'),
     'seed_admin_password' => env('SEED_ADMIN_PASSWORD', 'amerimapa123'),
+
+    /*
+    | Textos oficiais dos modos de jogo (docs/AMERIMAPA-Frases.docx):
+    | 'Título', 'Frase de apresentação', 'Mensagem durante o jogo', 'Mensagem de conclusão'...
+    */
+    'mode_texts' => (require database_path('seeders/data/banco_perguntas.php'))['modos'],
+
+    /*
+    | Código que o professor informa ao se cadastrar (evita que alunos criem conta de professor).
+    */
+    'teacher_signup_code' => env('TEACHER_SIGNUP_CODE', 'PROFESSOR-AMERIMAPA'),
 ];

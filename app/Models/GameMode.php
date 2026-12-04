@@ -53,6 +53,7 @@ class GameMode extends Model
             'isScored' => $this->is_scored,
             'speedBonus' => $this->speed_bonus,
             'streakBonus' => $this->streak_bonus,
+            'texts' => config('amerimapa.mode_texts.'.$this->code),
         ];
     }
 }

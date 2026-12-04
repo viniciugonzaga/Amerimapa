@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name', 80);
             $table->string('grade', 40)->nullable();          // ex.: "4º ano"
             $table->string('color', 20)->default('blue');
+            $table->string('join_code', 8)->nullable()->unique(); // código que o aluno usa para entrar na turma
             $table->foreignId('teacher_id')->nullable()->constrained('players')->nullOnDelete();
             $table->timestamps();
         });

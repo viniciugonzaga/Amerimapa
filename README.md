@@ -13,6 +13,16 @@ Cobre as **3 regiões e os 35 países das Américas** e o **Brasil detalhado: 5 
 | **Curiosidades** | sem perguntas: toque em qualquer país ou estado (no mapa tátil ou na tela) e descubra capital, idioma e curiosidades |
 
 O professor ainda tem o **Modo Sala de Aula** (competição projetada para a turma toda).
+
+**Banco oficial de perguntas:** as perguntas, respostas e curiosidades dos 35 países e 27 estados e os textos de cada modo vêm do documento **`docs/AMERIMAPA-Frases.docx`** (convertido em `database/seeders/data/banco_perguntas.php`).
+
+**Documentos do projeto (`docs/`):**
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/FLUXO_ALUNO.txt` | tudo o que o aluno acessa, o que faz em cada tela e o que cada atividade/modo envolve |
+| `docs/FLUXO_PROFESSOR.txt` | o mesmo para o professor (turmas, códigos, atividades, Sala de Aula, perguntas, relatórios, dispositivo, pinos) |
+| `docs/RELATORIO_TESTES.txt` | saída real dos testes: PHPUnit, `amerimapa:verificar` e o teste de terminal da API |
+| `docs/AMERIMAPA-Frases.docx` | banco oficial de perguntas, respostas, curiosidades e frases dos modos |
 Este repositório junta tudo em **um único projeto Laravel**:
 
 - a **API REST** do repositório do Matheus (`amerimapa-api`, Node/Express/Prisma) portada para Laravel, com **o mesmo contrato** (`/api/v1`, mesmos endpoints, mesmos códigos de erro, mesmos pinos do hardware) — o firmware do ESP32 não muda;
@@ -77,6 +87,17 @@ Para recomeçar o banco do zero a qualquer momento: `php artisan migrate:fresh -
 
 Também dá para **jogar como visitante** (RN01 — progresso não é salvo).
 
+### Criar contas novas
+
+- **Aluno:** `/cadastro` → "Sou aluno". O campo **Código da turma** (opcional) coloca o aluno direto na turma.
+  O código (6 letras/números) aparece no cartão de cada turma em **Professor → Turmas**. O aluno também pode entrar/trocar de turma depois em **Perfil → Minha turma**.
+- **Professor:** `/cadastro?perfil=professor` (ou o botão "Criar conta de professor" no login) → "Sou professor" e o
+  **Código de professor**, definido no `.env`:
+  ```
+  TEACHER_SIGNUP_CODE=PROFESSOR-AMERIMAPA
+  ```
+  Troque esse valor e passe só para os professores — sem ele, ninguém consegue criar conta de professor.
+
 ### Sem o mapa físico? Use o simulador
 
 Em outro terminal, com uma atividade aberta no navegador:
@@ -89,13 +110,37 @@ php artisan amerimapa:mapa                 # interativo: digite um pino (5B:11),
 
 O simulador usa exatamente o mesmo serviço dos endpoints `POST /hardware/heartbeat` e `POST /hardware/touches`.
 
-### Testes
+### Testes (3 camadas)
 
+**1. Verificação completa do sistema** — roda no próprio banco, dentro de uma transação desfeita no final (não altera nada):
+```bash
+php artisan amerimapa:verificar             # resumo
+php artisan amerimapa:verificar --detalhes  # mostra cada conferência
+```
+58 conferências: as 3 regiões, os 35 países e os 27 estados (cada um na região certa, com capital, sigla e curiosidade oficial),
+os 62 pinos (únicos e no formato `5A:00`), as 169 perguntas (todas com resposta tocável no mapa físico, as 62 oficiais presentes),
+os modos, cadastro/código da turma, Treino, Competição (tempo, 2 tentativas, pontos, fase bloqueada), Curiosidades,
+hardware (batimento, toque solto, pino desconhecido, ligar partida, LED, mapa offline), **cada uma das 169 perguntas respondida
+pelo toque no pino certo**, progresso, conquistas e área do professor.
+
+**2. Testes automatizados (PHPUnit)** — banco SQLite em memória:
 ```bash
 php vendor/bin/phpunit
 ```
+22 testes / 864 verificações: pontuação, tentativas, dificuldade, todas as rotas da API por perfil (aluno, professor e o que cada um
+**não** pode acessar), cadastro de aluno e de professor (API e tela, com código certo e errado), todas as opções do perfil
+(avatar, acessibilidade, senha, turma, excluir conta), as 62 áreas do mapa físico, o banco oficial inteiro, uma Competição
+respondida só pelo ESP32 e todas as telas do aluno e do professor.
 
-14 testes (pontuação, tentativas, dificuldade, Treino sem pontos, Curiosidades, estados do Brasil e seus pinos, fase bloqueada, fluxo completo da partida, toque do ESP32, mapa offline, permissões, notificações, esqueci a senha e renderização de todas as telas).
+**3. Teste de ponta a ponta pelo terminal (curl)** — com o servidor rodando, chama a API de verdade (152 conferências):
+```bash
+php artisan migrate:fresh --seed
+php artisan serve
+# em outro terminal (no Windows use o Git Bash; precisa do jq: winget install jqlang.jq)
+bash tests/terminal/testar_api.sh http://127.0.0.1:8000
+```
+Cobre saúde, conteúdo, cadastro/login, perfil, Treino, Competição, Curiosidades, progresso, conquistas, ESP32
+(com uma Competição inteira respondida pelos pinos) e todo o CRUD do professor. A saída de uma execução real está em `docs/RELATORIO_TESTES.txt`.
 
 ---
 
@@ -114,8 +159,8 @@ php vendor/bin/phpunit
 | Curiosidades | `/curiosidades` | toque em qualquer país ou estado (tela ou mapa tátil): capital, idioma, caminho (ex.: América do Sul › Brasil › Região Nordeste) e curiosidades; vista Américas/Brasil, "Me surpreenda!" |
 | Resultado | `/partidas/{id}/resultado` | pontos, acertos, sequência, resposta por pergunta, novas conquistas |
 | Progresso | `/progresso` | anel de progresso, atividades concluídas, evolução (7/15/30 dias), "Vamos revisar?", fases |
-| Conquistas | `/conquistas` | 6 emblemas com progresso + ranking da turma |
-| Perfil e acessibilidade | `/perfil` | cartão do perfil com "Editar perfil" (avatar ilustrado, apelido, e-mail, senha), fonte maior, alto contraste, áudio, reduzir animações, tutorial em áudio |
+| Conquistas | `/conquistas` | 7 emblemas com progresso + ranking da turma |
+| Perfil e acessibilidade | `/perfil` | "Editar perfil" (avatar, nome, apelido, e-mail), trocar senha, fonte maior, alto contraste, áudio, reduzir animações, **Minha turma** (entrar com o código), tutorial em áudio, **Excluir minha conta**, sair |
 
 **Professor** (menu lateral): Visão geral (KPIs, gráfico por turma com período 7/15/30 dias, notificações no sino, atividades recentes, turmas, acesso rápido, dispositivo IoT, ranking), Turmas e alunos (CRUD + cadastro de alunos e troca de senha), Atividades do mapa (CRUD com seletor de perguntas + **Modo Sala de Aula**), Perguntas (CRUD), Regiões e pinos (trocar o pino de cada país), Desempenho e ranking (onde a turma mais erra), Relatórios (exportação CSV para Excel), Dispositivo IoT (status em tempo real e últimos eventos), busca. O **administrador** tem também a tela **Professores** (cadastrar, editar, trocar senha e remover professores).
 
@@ -212,8 +257,17 @@ Ficam em `public/images/`:
 - `Amerimapa.png` (logo, fundo transparente) e `Amerimapa-icone.png` (ícone da aba e do menu do professor);
 - `avatars/` — 12 avatares recortados de `avatares_icon.png` (`menina-1..3`, `menino-1..3`, `professora-1..3`, `professor-1..3`);
 - `imagem_mapa.png` — usada na missão, no "Vamos revisar?" e no modo Curiosidades;
-- `imagem_fundo_cima_footer.png` (e `.svg`) — montanhas e avião de papel no fim das páginas;
-- `ilustracoes/` — ilustrações do protótipo ampliadas (crianças com o mapa tátil, menina explorando, mapa tátil).
+- `imagem_fundo_cima_footer.png` (e `.svg`) — montanhas e avião de papel no fim das páginas.
+
+As telas usam **somente** as imagens acima. As antigas ilustrações (`ilustracoes/`) foram removidas e substituídas por uma
+cena animada feita em código (`resources/views/components/map-scene.blade.php`: mapa + bússola + toque pulsando + avatares).
+
+### Visual e animações
+
+Mesma paleta (azul, verde, laranja, amarelo) e traço infantil, com: céu animado no fundo (nuvens, avião de papel e estrelas),
+transição suave entre páginas (View Transitions), navegação inferior flutuante com "bolha" que desliza até o item ativo,
+cartões tipo adesivo/fita, ondas do mar no mapa, ondulação no toque, confete no acerto e no fim da partida, números que contam
+até o valor, ícones que pulam. Tudo é desligado em **Perfil → Animações reduzidas** (ou se o sistema pedir menos movimento).
 Para trocar qualquer imagem, substitua o arquivo **mantendo o mesmo nome**.
 
 O desenho do mapa (`resources/views/partials/americas-map.blade.php`) foi gerado a partir dos contornos do projeto *mledoze/countries* (licença ODbL).

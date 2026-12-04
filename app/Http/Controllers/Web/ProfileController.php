@@ -46,12 +46,48 @@ class ProfileController extends Controller
             'audio_instructions' => $request->boolean('audio_instructions'),
             'reduced_motion' => $request->boolean('reduced_motion'),
         ])->save();
+        $request->user()->setRelation('preferences', $prefs);
 
         if ($request->expectsJson()) {
             return response()->json(['data' => $prefs->toApi()]);
         }
 
         return back()->with('status', 'Preferências de acessibilidade salvas!');
+    }
+
+    /** Aluno entra em uma turma com o código que o professor passou. */
+    public function joinClass(Request $request)
+    {
+        $data = $request->validate(['class_code' => 'required|string|max:8'], [], ['class_code' => 'código da turma']);
+        $user = $request->user();
+        abort_unless($user->isStudent(), 403);
+        $class = \App\Models\SchoolClass::findByCode($data['class_code']);
+        if (! $class) {
+            return back()->withErrors(['class_code' => 'Código de turma não encontrado. Confira com o seu professor.']);
+        }
+        $user->update(['school_class_id' => $class->id]);
+
+        return back()->with('status', "Pronto! Agora você faz parte da {$class->name}.");
+    }
+
+    /** Excluir a própria conta (pede a senha). */
+    public function destroy(Request $request)
+    {
+        $request->validate(['password_confirm' => 'required|string'], [], ['password_confirm' => 'senha']);
+        $user = $request->user();
+        if (! Hash::check($request->input('password_confirm'), $user->password_hash)) {
+            return back()->withErrors(['password_confirm' => 'Senha incorreta. A conta não foi excluída.']);
+        }
+        if ($user->role === User::ADMIN && User::query()->where('role', User::ADMIN)->count() === 1) {
+            return back()->withErrors(['password_confirm' => 'Você é o único administrador; a conta não pode ser excluída.']);
+        }
+        app(\App\Services\TokenService::class)->revoke($request->session()->get('api_token'));
+        \Illuminate\Support\Facades\Auth::logout();
+        $user->delete();
+        $request->session()->invalidate();
+        $request->session()->regenerateToken();
+
+        return redirect()->route('login')->with('status', 'Sua conta foi excluída.');
     }
 
     public function password(Request $request)

@@ -1,0 +1,223 @@
+=====================================================================
+  AMERIMAPA — FLUXO DO ALUNO
+  Tudo o que o aluno pode acessar, o que faz em cada tela e o que
+  cada atividade envolve.
+=====================================================================
+
+LEGENDA
+  [TELA]  endereço no navegador        (API) rota equivalente em /api/v1
+  →       leva para                    ⚙       regra do jogo aplicada
+
+
+---------------------------------------------------------------------
+0. VISÃO GERAL DO CAMINHO
+---------------------------------------------------------------------
+
+  Entrar / Criar conta
+          │
+          ▼
+       INÍCIO ──────────────┬──────────────┬──────────────┬─────────────┐
+          │                 │              │              │             │
+     ATIVIDADES        CURIOSIDADES    PROGRESSO     CONQUISTAS      PERFIL
+          │                 │
+   ┌──────┴──────┐          └─ toca país/estado → ficha + curiosidade
+ TREINO     COMPETIÇÃO
+   │             │
+   └──── JOGAR ──┘  (pergunta → toque no mapa tátil ou na tela → LED/som)
+          │
+       RESULTADO → Jogar de novo / Revisar no treino / Atividades
+
+  A barra de navegação de baixo (Início · Atividade · Progresso ·
+  Conquistas · Perfil) aparece em todas as telas do aluno.
+
+
+---------------------------------------------------------------------
+1. ENTRAR E CRIAR CONTA
+---------------------------------------------------------------------
+
+[TELA] /entrar                         (API) POST /auth/login
+  • E-mail + senha. Errou → mensagem "E-mail ou senha incorretos".
+  • Botões "Criar conta de aluno" e "Criar conta de professor".
+  • "Jogar como visitante": joga Treino e Curiosidades sem salvar nada
+    (API POST /auth/guest).
+  • Após entrar, o aluno vai para /inicio (professor vai para /professor).
+
+[TELA] /cadastro?perfil=aluno          (API) POST /auth/register
+  • Escolhe "Sou aluno", preenche nome, e-mail, senha (mín. 8) e confirma.
+  • "Código da turma" (opcional, 6 letras/números que o professor passa):
+    já coloca o aluno na turma certa. Código errado → aviso no campo.
+  • Começa com um avatar padrão (troca no Perfil, entre 12 opções).
+
+[TELA] /esqueci-senha                  (API) POST /auth/forgot-password
+  • Informa o e-mail. O pedido aparece para o professor da turma
+    (notificação fixada + etiqueta "pediu nova senha" na lista da turma),
+    que define a nova senha. Não vai e-mail para a criança.
+
+
+---------------------------------------------------------------------
+2. INÍCIO  [TELA] /inicio
+---------------------------------------------------------------------
+  • Saudação com avatar e apelido, pontos totais e nível de progresso.
+  • Atalhos: "Ver atividades" e "Curiosidades".
+  • Missões recomendadas (próximas da fase dele), cada uma com:
+      - "Treinar"           → /jogar no modo Treino
+      - "Começar atividade" → /jogar no modo Competição
+  • Progresso geral, últimas conquistas e últimas partidas
+    (clicando na partida → tela de resultado).
+
+
+---------------------------------------------------------------------
+3. ATIVIDADES  [TELA] /atividades
+---------------------------------------------------------------------
+  Três cartões de modo + lista de Missões.
+
+  3.1 MODO TREINO   [TELA] /atividades/treino
+      O que é: aprender no próprio ritmo, sem pressão.
+      O que o aluno faz:
+        1. Escolhe a dificuldade (Todas — começa no fácil e vai ao
+           difícil —, Fácil, Médio ou Difícil) e a fase/missão.
+        2. Ouve/lê a pergunta ("Encontre a Bahia", "Qual país tem Lima
+           como capital?"...).
+        3. Toca a região no MAPA TÁTIL (ou no mapa da tela).
+        4. Errou → LED AMARELO + "tente de novo" (pode tentar quantas
+           vezes quiser). Acertou → LED VERDE, confete e a curiosidade
+           oficial do lugar.
+      O que leva / regras:
+        ⚙ sem cronômetro, tentativas ilimitadas;
+        ⚙ não vale pontos nem ranking (pontos = 0);
+        ⚙ pode "Pular pergunta" e "Concluir treino" a qualquer momento;
+        ⚙ 10 perguntas por partida (ou menos, se a fase tiver menos);
+        ⚙ conta para "Atividades concluídas" e para algumas conquistas.
+      (API) POST /matches {modeId: TRAINING, phaseId, difficulty?}
+            POST /matches/{id}/next-question
+            POST /matches/{id}/answers {regionId}
+            POST /matches/{id}/skip   ·   POST /matches/{id}/finish
+
+  3.2 MODO COMPETIÇÃO   [TELA] /atividades/competicao
+      O que é: desafio valendo pontos e ranking da turma.
+      O que o aluno faz: igual ao treino, mas contra o relógio.
+      O que leva / regras:
+        ⚙ 30 segundos por pergunta (barra de tempo na tela);
+        ⚙ 2 tentativas: 1ª errada → LED AMARELO; 2ª errada ou tempo
+          esgotado → LED VERMELHO e a pergunta fecha;
+        ⚙ pontos: Fácil 10 · Médio 20 · Difícil 30;
+          acerto na 2ª tentativa vale metade;
+          bônus de velocidade (até +50% se responder rápido na 1ª);
+          bônus de sequência a partir de 3 acertos seguidos (+5, +10...
+          até +20);
+        ⚙ fases bloqueadas: a fase só abre quando a anterior tem a
+          pontuação mínima OU 60% de acertos (mensagem PHASE_LOCKED);
+        ⚙ entra no ranking, no progresso e nas conquistas.
+
+  3.3 MISSÕES
+      Cartões com fase, nº de perguntas, tempo estimado e barra de
+      melhor resultado. Cada missão tem "Treinar" e "Competir".
+      Missões da turma (criadas pelo professor) aparecem com a etiqueta
+      da turma.
+      Fases do jogo:
+        1 Regiões ............ 3 regiões das Américas + 5 regiões do Brasil
+        2 Países das Américas  35 países
+        3 Perguntas das Américas  banco oficial (capitais/características)
+        4 Estados do Brasil .. 27 unidades federativas
+        5 Perguntas do Brasil  banco oficial dos 27 estados
+        6 Grandes desafios ... curiosidades para quem já é craque
+
+
+---------------------------------------------------------------------
+4. JOGAR  [TELA] /jogar
+---------------------------------------------------------------------
+  • Cabeçalho com o modo, nº da pergunta, pontos e tempo (Competição).
+  • "Repetir instrução" (lê a pergunta em voz alta).
+  • Mapa da tela com abas "Américas" e "Brasil" (zoom nos estados).
+  • Indicador do mapa físico: Conectado / Desconectado. Conectado →
+    a partida é ligada ao ESP32 e o toque no mapa tátil responde.
+  • Mensagem oficial do modo durante o jogo
+    ("Treine seus conhecimentos..." / "Você consegue!...").
+  • "Pular pergunta" e "Encerrar partida" / "Concluir treino".
+  • Feedback: verde (acerto), amarelo (tente de novo), vermelho (fim
+    da pergunta) — igual ao LED e ao som do mapa físico.
+  • Tocar no país quando a resposta é um estado (ou o contrário):
+    acertar o país-pai de um estado conta como acerto.
+
+
+---------------------------------------------------------------------
+5. RESULTADO  [TELA] /partidas/{id}/resultado
+---------------------------------------------------------------------
+  • Mensagem oficial de conclusão do modo + confete se acertou ≥ 60%.
+  • Pontos (com contagem animada), acertos, erros, melhor sequência.
+  • Novas conquistas desbloqueadas nesta partida.
+  • "Suas respostas": cada pergunta, o que tocou e se acertou.
+  • Botões: "Jogar de novo", "Revisar no treino", "Atividades".
+
+
+---------------------------------------------------------------------
+6. CURIOSIDADES  [TELA] /curiosidades
+---------------------------------------------------------------------
+  O que é: explorar livremente sem perguntas e sem pontuação.
+  O que o aluno faz:
+    1. Toca qualquer país ou estado no mapa tátil ou na tela.
+    2. Abre a ficha: nome, capital, região, sigla e a curiosidade
+       oficial do banco AMERIMAPA-Frases + mensagem "Que descoberta
+       incrível!...".
+  O que leva / regras:
+    ⚙ não cria partida (se tentar, a API responde EXPLORATION_HAS_NO_MATCH);
+    ⚙ marca o lugar como "explorado" (contador "x áreas exploradas");
+    ⚙ libera conquistas Curioso (5 países), Desbravador (3 regiões das
+      Américas) e Brasileirinho (10 estados).
+  (API) GET /regions/{id}/info   ·   POST /regions/{id}/explore
+        Toque do ESP32 sem partida → POST /hardware/touches devolve a ficha.
+
+
+---------------------------------------------------------------------
+7. PROGRESSO  [TELA] /progresso
+---------------------------------------------------------------------
+  • Anel de progresso geral (% de atividades concluídas).
+  • Pontos, atividades concluídas, % de acertos, conquistas.
+  • Atividades concluídas com a barra do melhor resultado.
+  • "Minha evolução": gráfico de acertos por dia (seletor de período).
+  • "Vamos revisar?": sugere a atividade com pior resultado → Treino.
+  • Fases: concluídas, em andamento e bloqueadas (com o que falta).
+  (API) GET /players/{id}/progress · /summary · /matches
+
+
+---------------------------------------------------------------------
+8. CONQUISTAS  [TELA] /conquistas
+---------------------------------------------------------------------
+  Emblemas com barra de progresso e status (Conquistado / Em andamento):
+    Explorador ..... completar 3 atividades
+    Geógrafo ....... alcançar 1.000 pontos
+    Capitão ........ acertar 10 perguntas seguidas
+    Curioso ........ explorar 5 países
+    Desbravador .... conhecer as 3 regiões das Américas
+    Brasileirinho .. conhecer 10 estados do Brasil
+    Mestre dos mapas concluir as 6 fases
+  • "Próxima conquista" em destaque e ranking da turma.
+  (API) GET /achievements · GET /players/{id}/achievements · GET /leaderboard
+
+
+---------------------------------------------------------------------
+9. PERFIL  [TELA] /perfil
+---------------------------------------------------------------------
+  Todas as opções funcionam e ficam salvas na conta:
+  • Editar perfil: avatar (12 opções), nome, apelido, e-mail.
+                                         (API PATCH /players/{id})
+  • Trocar senha: pede a senha atual.    [PUT /perfil/senha]
+  • Acessibilidade (vale na hora, sem recarregar):
+      fonte maior · alto contraste · instruções por áudio ·
+      animações reduzidas.               (API PUT /players/{id}/preferences)
+  • Minha turma: entra/troca de turma com o código do professor.
+                                         (API POST /players/{id}/join-class)
+  • Como usar o mapa tátil + "Ouvir tutorial".
+  • Meu resumo: pontos, partidas, conquistas (atalhos).
+  • Excluir minha conta: pede a senha; apaga conta, partidas e
+    conquistas.                          [DELETE /perfil]
+  • Sair da conta.                       (API POST /auth/logout)
+
+
+---------------------------------------------------------------------
+10. O QUE O ALUNO NÃO ACESSA
+---------------------------------------------------------------------
+  • Qualquer tela /professor/... (é redirecionado para o Início).
+  • Dados de outros alunos (API responde 403).
+  • Criar/editar perguntas, turmas, atividades, regiões ou pinos.
+  • Fases ainda bloqueadas na Competição.

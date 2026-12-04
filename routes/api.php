@@ -30,10 +30,10 @@ use Illuminate\Support\Facades\Route;
 Route::get('/health', HealthController::class);
 
 Route::prefix('auth')->group(function () {
-    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:20,1');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1');
-    Route::post('/guest', [AuthController::class, 'guest'])->middleware('throttle:30,1');
-    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/register', [AuthController::class, 'register'])->middleware('throttle:20,1,register');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:20,1,login');
+    Route::post('/guest', [AuthController::class, 'guest'])->middleware('throttle:30,1,guest');
+    Route::post('/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1,forgot');
     Route::get('/me', [AuthController::class, 'me'])->middleware('api.auth');
     Route::post('/logout', [AuthController::class, 'logout'])->middleware('api.auth');
 });
@@ -71,6 +71,7 @@ Route::middleware('api.auth')->group(function () {
     Route::get('/players/{id}/achievements', [PlayerController::class, 'achievements'])->whereNumber('id');
     Route::get('/players/{id}/summary', [PlayerController::class, 'summary'])->whereNumber('id');
     Route::get('/players/{id}/preferences', [PlayerController::class, 'preferences'])->whereNumber('id');
+    Route::post('/players/{id}/join-class', [PlayerController::class, 'joinClass'])->whereNumber('id');
     Route::put('/players/{id}/preferences', [PlayerController::class, 'updatePreferences'])->whereNumber('id');
 
     Route::post('/regions/{id}/explore', [RegionController::class, 'explore'])->whereNumber('id');

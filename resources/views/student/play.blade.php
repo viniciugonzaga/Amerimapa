@@ -30,7 +30,7 @@
       {{-- Cabeçalho do modo, como no protótipo --}}
       <section class="card">
         <div class="row between wrap">
-          <div class="title-note"><span class="sparks"></span><h1 style="margin:0">Modo {{ $mode?->name }}</h1></div>
+          <div class="title-note"><span class="sparks"></span><h1 style="margin:0">Modo <span class="scribble {{ $mode?->code === 'TRAINING' ? 'blue' : '' }}">{{ $mode?->name }}</span></h1></div>
           <div class="row">
             <span class="timer hidden" data-q-timer aria-live="polite"></span>
             <span class="chip yellow"><x-icon name="star" /> <span data-score>0</span> pts</span>
@@ -38,6 +38,7 @@
         </div>
         <p class="muted bold" style="margin:6px 0 8px"><span data-q-counter>Carregando…</span> · {{ $activity?->title ?? 'Fase '.$phase?->number.' — '.$phase?->title }}</p>
         <div class="steps" data-q-steps></div>
+        @if ($during = config('amerimapa.mode_texts.'.$mode?->code.'.Mensagem durante o jogo'))<p class="handwrite" style="margin:10px 0 0;font-size:1.15rem">{{ $during }}</p>@endif
         <div class="row wrap" style="margin-top:10px;gap:6px">
           <span class="chip {{ ['EASY' => 'green', 'MEDIUM' => 'yellow', 'HARD' => 'red'][$difficulty] ?? 'gray' }}"><i class="diff-dot diff-{{ $difficulty ?: 'ALL' }}"></i> {{ $diffLabel }}</span>
           <span class="chip {{ $headClass === 'mode-train' ? '' : 'orange' }}"><x-icon :name="$headIcon" /> {{ $mode?->is_timed ? $mode->time_limit_seconds.'s por pergunta' : 'Sem cronômetro' }}</span>

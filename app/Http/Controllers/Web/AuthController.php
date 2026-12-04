@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Web;
 
 use App\Http\Controllers\Controller;
 use App\Models\PlayerPreference;
+use App\Models\SchoolClass;
 use App\Models\User;
 use App\Services\TokenService;
 use Illuminate\Http\Request;
@@ -69,22 +70,44 @@ class AuthController extends Controller
         return view('auth.register');
     }
 
-    /** Cadastro de aluno. Professores são criados pelo administrador. */
+    /**
+     * Cadastro de aluno ou de professor.
+     * Professor: precisa do código da escola (TEACHER_SIGNUP_CODE no .env).
+     * Aluno: pode informar o código da turma que o professor passou.
+     */
     public function register(Request $request)
     {
         $data = $request->validate([
+            'role' => ['required', Rule::in(['student', 'teacher'])],
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:255|unique:players,email',
             'password' => 'required|string|min:8|max:72|confirmed',
-        ], [], ['name' => 'nome', 'email' => 'e-mail', 'password' => 'senha']);
+            'teacher_code' => 'required_if:role,teacher|nullable|string|max:60',
+            'class_code' => 'nullable|string|max:8',
+        ], ['teacher_code.required_if' => 'Informe o código de professor fornecido pela escola.'],
+            ['name' => 'nome', 'email' => 'e-mail', 'password' => 'senha', 'teacher_code' => 'código de professor', 'class_code' => 'código da turma']);
 
+        $isTeacher = $data['role'] === 'teacher';
+        if ($isTeacher && ! hash_equals((string) config('amerimapa.teacher_signup_code'), (string) $data['teacher_code'])) {
+            return back()->withErrors(['teacher_code' => 'Código de professor inválido. Peça o código à coordenação da escola.'])->withInput($request->except('password', 'password_confirmation'));
+        }
+        $class = null;
+        if (! $isTeacher && ! empty($data['class_code'])) {
+            $class = SchoolClass::findByCode($data['class_code']);
+            if (! $class) {
+                return back()->withErrors(['class_code' => 'Código de turma não encontrado. Confira com o seu professor.'])->withInput($request->except('password', 'password_confirmation'));
+            }
+        }
+
+        $name = trim($data['name']);
         $user = User::query()->create([
-            'name' => trim($data['name']),
-            'nickname' => Str::before(trim($data['name']), ' '),
+            'name' => $name,
+            'nickname' => $isTeacher ? 'Prof. '.Str::before($name, ' ') : Str::before($name, ' '),
             'email' => mb_strtolower(trim($data['email'])),
             'password_hash' => $data['password'],
-            'role' => User::STUDENT,
-            'avatar' => User::randomAvatar(),
+            'role' => $isTeacher ? User::TEACHER : User::STUDENT,
+            'avatar' => User::randomAvatar($isTeacher),
+            'school_class_id' => $class?->id,
         ]);
         PlayerPreference::query()->create(['player_id' => $user->id] + PlayerPreference::DEFAULTS);
 
@@ -93,7 +116,9 @@ class AuthController extends Controller
         $request->session()->forget('guest_id');
         $request->session()->put('api_token', $this->tokens->issueForPlayer($user));
 
-        return redirect()->route('student.home')->with('status', 'Conta criada! Bem-vindo(a) ao AmeriMapa.');
+        return redirect()->route($isTeacher ? 'teacher.dashboard' : 'student.home')->with('status', $isTeacher
+            ? 'Conta de professor criada! Comece criando a sua primeira turma.'
+            : 'Conta criada! Bem-vindo(a) ao AmeriMapa.'.($class ? " Você entrou na {$class->name}." : ''));
     }
 
     /** RN01: jogar sem cadastro (progresso não é salvo). */

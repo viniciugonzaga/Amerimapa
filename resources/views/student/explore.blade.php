@@ -2,7 +2,7 @@
 @section('title', 'Modo Curiosidades')
 
 @section('content')
-@php($exploreCfg = ['explored' => $explored, 'defaultDevice' => $defaultDevice])
+@php($exploreCfg = ['explored' => $explored, 'defaultDevice' => $defaultDevice, 'after' => config('amerimapa.mode_texts.EXPLORATION.Mensagem após uma curiosidade')])
 <div data-explore='@json($exploreCfg)'>
   <a href="{{ route('activities') }}" class="small bold"><x-icon name="arrow-left" /> Voltar aos modos</a>
   <div class="mode-head mode-cur" style="margin:10px 0 18px">
@@ -37,7 +37,7 @@
       <div class="card" data-info aria-live="polite">
         <div class="center">
           <img class="illus" src="{{ asset('images/imagem_mapa.png') }}" alt="Mapa da América do Sul com o Brasil em destaque" style="max-width:320px;margin:0 auto 10px">
-          <h3>Toque em um país ou estado!</h3>
+          <h3>{{ config('amerimapa.mode_texts.EXPLORATION.Mensagem de apresentação') ?? 'Toque em um país ou estado!' }}</h3>
           <p class="muted small">São {{ $countriesTotal }} países das Américas e {{ $statesTotal }} unidades federativas do Brasil para descobrir.</p>
         </div>
       </div>

@@ -69,11 +69,65 @@
     wrap.innerHTML = `<div class="card"><div class="medal"><div class="disc m-${esc(a.color)}"><svg class="icon"><use href="#i-${esc(a.icon)}"/></svg></div></div>
       <h2>Nova conquista!</h2><p class="bold">${esc(a.name)}</p><button class="btn btn-primary" type="button">Oba!</button></div>`;
     document.body.appendChild(wrap);
+    confetti(70);
     speak(`Parabéns! Você ganhou a conquista ${a.name}!`);
     const close = () => { wrap.remove(); celebrate(achievements.slice(1)); };
     wrap.querySelector('button').addEventListener('click', close);
     wrap.addEventListener('click', (e) => { if (e.target === wrap) close(); });
   }
+
+  // ─── Animações: confete, contador, "gota" da navegação, onda no mapa ─────
+  const calm = () => document.body.classList.contains('a11y-reduced-motion') || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function confetti(amount = 40) {
+    if (calm()) return;
+    const colors = ['#2f6fec', '#1fa55b', '#f5b400', '#ff8a1f', '#e85d9c', '#7b5cf0'];
+    for (let i = 0; i < amount; i++) {
+      const c = document.createElement('i');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.background = colors[i % colors.length];
+      c.style.animationDuration = 1.6 + Math.random() * 1.6 + 's';
+      c.style.animationDelay = Math.random() * 0.3 + 's';
+      c.style.transform = `rotate(${Math.random() * 360}deg)`;
+      document.body.appendChild(c);
+      setTimeout(() => c.remove(), 3600);
+    }
+  }
+  function countUp(el) {
+    const target = parseInt(String(el.dataset.count).replace(/\D/g, ''), 10) || 0;
+    if (calm() || target === 0) return;
+    const start = performance.now(), dur = 900, fmt = (n) => n.toLocaleString('pt-BR');
+    const step = (t) => { const p = Math.min(1, (t - start) / dur); el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3)))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function navBlob() {
+    const nav = $('.bottomnav .container');
+    const active = nav && $('a.active', nav);
+    if (!active) return;
+    let blob = $('.nav-blob', nav);
+    if (!blob) { blob = document.createElement('span'); blob.className = 'nav-blob'; nav.prepend(blob); }
+    const place = (a) => { blob.style.left = a.offsetLeft + 6 + 'px'; blob.style.width = a.offsetWidth - 12 + 'px'; };
+    place(active);
+    $$('a', nav).forEach((a) => {
+      a.addEventListener('mouseenter', () => place(a));
+      a.addEventListener('focus', () => place(a));
+      a.addEventListener('click', () => { $$('a', nav).forEach((x) => x.classList.remove('active')); a.classList.add('active'); place(a); });
+    });
+    nav.addEventListener('mouseleave', () => place($('a.active', nav)));
+    window.addEventListener('resize', () => place($('a.active', nav)));
+  }
+  document.addEventListener('click', (e) => {
+    const area = e.target.closest('.map-country, .map-state, .map-hotspot');
+    const box = area && area.closest('.map-box');
+    if (!box || calm()) return;
+    const r = box.getBoundingClientRect();
+    const dot = document.createElement('span');
+    dot.className = 'map-ripple';
+    dot.style.left = (e.clientX - r.left) + 'px';
+    dot.style.top = (e.clientY - r.top) + 'px';
+    box.appendChild(dot);
+    setTimeout(() => dot.remove(), 800);
+  });
 
   // ─── UI genérica: dropdowns, toggles, confirmações ───────────────────────
   document.addEventListener('click', (e) => {
@@ -99,6 +153,19 @@
   document.addEventListener('submit', (e) => {
     const msg = e.target.dataset.confirm;
     if (msg && !window.confirm(msg)) e.preventDefault();
+  });
+  // Cadastro: mostra o campo certo para aluno (código da turma) ou professor (código de professor)
+  $$('[data-register]').forEach((form) => {
+    const sync = () => {
+      const role = $('input[name="role"]:checked', form)?.value || 'student';
+      $$('[data-only]', form).forEach((el) => {
+        const on = el.dataset.only === role;
+        el.classList.toggle('hidden', !on);
+        $$('input', el).forEach((i) => { i.disabled = !on; i.required = on && role === 'teacher'; });
+      });
+    };
+    form.addEventListener('change', sync);
+    sync();
   });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape') $$('.dropdown.open').forEach((d) => d.classList.remove('open')); });
 
@@ -388,6 +455,7 @@
       const fact = o.questionClosed && o.curiosity ? `<div class="fact curiosity-box"><svg class="icon"><use href="#i-bulb"/></svg><span><b>Você sabia?</b> ${esc(o.curiosity)}</span></div>` : '';
       ui.answer.innerHTML = `<div style="width:100%"><svg class="icon" style="width:40px;height:40px"><use href="#i-${icon}"/></svg><div class="big">${esc(o.feedback.message)}</div>${touched}${pts}${fact}</div>`;
       speak(o.feedback.message + (fact && cfg.training ? ' Você sabia? ' + o.curiosity : ''));
+      if (o.correct) confetti(o.points && o.points.total >= 25 ? 55 : 30);
       map.clear('selected');
       if (o.touchedRegion) map.mark(R.byId[o.touchedRegion.id]?.isoCode, o.correct ? 'correct' : 'wrong');
       if (o.correctRegion) map.mark(o.correctRegion.isoCode || R.byId[o.correctRegion.id]?.isoCode, 'correct');
@@ -537,7 +605,8 @@
           ${info.language ? `<div class="stat green"><div class="ico"><svg class="icon"><use href="#i-volume"/></svg></div><div><div class="lbl">Idioma</div><b>${esc(info.language)}</b></div></div>` : ''}
         </div>
         ${facts || (info.shortDescription ? `<p>${esc(info.shortDescription)}</p>` : '')}
-        <button class="btn btn-outline btn-sm" type="button" data-say style="margin-top:12px"><svg class="icon"><use href="#i-volume"/></svg> Ouvir</button>`;
+        <button class="btn btn-outline btn-sm" type="button" data-say style="margin-top:12px"><svg class="icon"><use href="#i-volume"/></svg> Ouvir</button>
+        ${cfg.after ? `<p class="handwrite" style="margin-top:14px">${esc(cfg.after)}</p>` : ''}`;
       const sentence = `${info.name}.` + (info.capital ? ` A capital é ${info.capital}.` : '') + ' ' + (info.curiosities || []).join(' ');
       $('[data-say]', card).addEventListener('click', () => speak(sentence, true));
       speak(sentence);
@@ -615,6 +684,9 @@
     $$('[data-device-panel]').forEach(initDevicePanel);
     $$('[data-question-picker]').forEach(initQuestionPicker);
     $$('[data-speak-on-load]').forEach((el) => speak(el.dataset.speakOnLoad));
+    $$('[data-count]').forEach(countUp);
+    $$('[data-confetti]').forEach(() => confetti(60));
+    navBlob();
   });
 
   window.AmeriMapa = { api, get, post, toast, speak, regions, AmericasMap, DeviceLink };

@@ -1,0 +1,361 @@
+=====================================================================
+  AMERIMAPA — RELATÓRIO DE TESTES (execução real em 03/12/2026 22:50 UTC)
+  PHP 8.3.6 · Laravel 13.43.0
+=====================================================================
+
+RESUMO
+  1) php artisan amerimapa:verificar ........ 58/58 verificações passaram
+  2) php vendor/bin/phpunit ................. OK (22 tests, 864 assertions)
+  3) bash tests/terminal/testar_api.sh ...... 152 ok, 0 falhas
+
+Obs.: executado com SQLite; o mapa físico foi exercitado pelos mesmos endpoints que o ESP32
+usa (heartbeat e touches com X-Device-Key). O firmware em uma placa real não foi testado aqui.
+
+
+#####################################################################
+# 1) php artisan amerimapa:verificar --detalhes
+#####################################################################
+
+AmeriMapa — verificação do sistema (sqlite: /tmp/dev.sqlite)
+
+== Conteúdo: Américas e Brasil ==
+ [OK] 3 regiões das Américas (América do Norte, América Central, América do Sul)
+ [OK] América do Norte: 3 países (encontrados 3)
+ [OK] América Central: 20 países (encontrados 20)
+ [OK] América do Sul: 12 países (encontrados 12)
+ [OK] 5 regiões do Brasil
+ [OK] 27 unidades federativas
+ [OK] Cada estado está na sua região (Norte, Nordeste, Centro-Oeste, Sudeste, Sul)
+ · Canadá (CAN) — Ottawa — pino 5A:00
+ · Estados Unidos (USA) — Washington, D.C. — pino 5A:01
+ · México (MEX) — Cidade do México — pino 5A:02
+ · Belize (BLZ) — Belmopan — pino 5A:03
+ · Guatemala (GTM) — Cidade da Guatemala — pino 5A:04
+ · Honduras (HND) — Tegucigalpa — pino 5A:05
+ · El Salvador (SLV) — San Salvador — pino 5A:06
+ · Nicarágua (NIC) — Manágua — pino 5A:07
+ · Costa Rica (CRI) — San José — pino 5A:08
+ · Panamá (PAN) — Cidade do Panamá — pino 5A:09
+ · Cuba (CUB) — Havana — pino 5A:10
+ · Jamaica (JAM) — Kingston — pino 5A:11
+ · Haiti (HTI) — Porto Príncipe — pino 5B:00
+ · República Dominicana (DOM) — Santo Domingo — pino 5B:01
+ · Bahamas (BHS) — Nassau — pino 5B:02
+ · Trindade e Tobago (TTO) — Porto de Espanha — pino 5B:03
+ · Barbados (BRB) — Bridgetown — pino 5B:04
+ · Santa Lúcia (LCA) — Castries — pino 5B:05
+ · Granada (GRD) — Saint George's — pino 5B:06
+ · São Vicente e Granadinas (VCT) — Kingstown — pino 5B:07
+ · Antígua e Barbuda (ATG) — Saint John's — pino 5B:08
+ · Dominica (DMA) — Roseau — pino 5B:09
+ · São Cristóvão e Neves (KNA) — Basseterre — pino 5B:10
+ · Brasil (BRA) — Brasília — pino 5B:11
+ · Argentina (ARG) — Buenos Aires — pino 5C:00
+ · Chile (CHL) — Santiago — pino 5C:01
+ · Uruguai (URY) — Montevidéu — pino 5C:02
+ · Paraguai (PRY) — Assunção — pino 5C:03
+ · Bolívia (BOL) — Sucre — pino 5C:04
+ · Peru (PER) — Lima — pino 5C:05
+ · Equador (ECU) — Quito — pino 5C:06
+ · Colômbia (COL) — Bogotá — pino 5C:07
+ · Venezuela (VEN) — Caracas — pino 5C:08
+ · Guiana (GUY) — Georgetown — pino 5C:09
+ · Suriname (SUR) — Paramaribo — pino 5C:10
+ · Acre (AC) — Rio Branco — pino 5C:11
+ · Amapá (AP) — Macapá — pino 5D:00
+ · Amazonas (AM) — Manaus — pino 5D:01
+ · Pará (PA) — Belém — pino 5D:02
+ · Rondônia (RO) — Porto Velho — pino 5D:03
+ · Roraima (RR) — Boa Vista — pino 5D:04
+ · Tocantins (TO) — Palmas — pino 5D:05
+ · Alagoas (AL) — Maceió — pino 5D:06
+ · Bahia (BA) — Salvador — pino 5D:07
+ · Ceará (CE) — Fortaleza — pino 5D:08
+ · Maranhão (MA) — São Luís — pino 5D:09
+ · Paraíba (PB) — João Pessoa — pino 5D:10
+ · Pernambuco (PE) — Recife — pino 5D:11
+ · Piauí (PI) — Teresina — pino 5E:00
+ · Rio Grande do Norte (RN) — Natal — pino 5E:01
+ · Sergipe (SE) — Aracaju — pino 5E:02
+ · Distrito Federal (DF) — Brasília — pino 5E:03
+ · Goiás (GO) — Goiânia — pino 5E:04
+ · Mato Grosso (MT) — Cuiabá — pino 5E:05
+ · Mato Grosso do Sul (MS) — Campo Grande — pino 5E:06
+ · Espírito Santo (ES) — Vitória — pino 5E:07
+ · Minas Gerais (MG) — Belo Horizonte — pino 5E:08
+ · Rio de Janeiro (RJ) — Rio de Janeiro — pino 5E:09
+ · São Paulo (SP) — São Paulo — pino 5E:10
+ · Paraná (PR) — Curitiba — pino 5E:11
+ · Rio Grande do Sul (RS) — Porto Alegre — pino 5F:00
+ · Santa Catarina (SC) — Florianópolis — pino 5F:01
+ [OK] Todo país/estado tem capital, código, curiosidade oficial
+
+== Mapa físico: pinos (RN05, RN19) ==
+ [OK] Todos os 62 países e estados têm pino (62 com pino)
+ [OK] Pinos são únicos
+ [OK] Formato <placa 5A–5H>:<eletrodo 00–11>
+ [OK] Placas MPR121 usadas: 5A, 5B, 5C, 5D, 5E, 5F
+
+== Perguntas ==
+ [OK] Perguntas ativas (169 perguntas)
+ [OK] Há perguntas fáceis (46)
+ [OK] Há perguntas médias (68)
+ [OK] Há perguntas difíceis (55)
+ [OK] Todas as 62 perguntas do banco oficial estão no jogo
+ [OK] Toda pergunta pode ser respondida tocando o mapa físico
+ [OK] Todas as fases têm perguntas (F1:8 F2:35 F3:35 F4:27 F5:27 F6:37)
+
+== Modos de jogo ==
+ [OK] Modo Treino cadastrado (sem tempo, não pontua)
+ [OK] Modo Competição cadastrado (30s, pontua)
+ [OK] Modo Curiosidades cadastrado (sem tempo, não pontua)
+ [OK] Modo Sala de Aula cadastrado (40s, pontua)
+
+== Contas e turmas ==
+ [OK] Turma recebe código de entrada (CJ784H)
+ [OK] Aluno entra na turma pelo código
+ [OK] Senha guardada com hash (bcrypt)
+
+== Modo Treino ==
+ [OK] Inicia treino com dificuldade Fácil
+ [OK] Pergunta sorteada é fácil (Encontre a Região Norte do Brasil)
+ [OK] Erro no treino não encerra a pergunta (tentativas livres)
+ [OK] Acerto no treino: 0 pontos e mostra curiosidade (A maior região do Brasil, onde fica a maior parte …)
+ [OK] Treino termina concluído (10 acertos)
+
+== Modo Competição ==
+ [OK] Pergunta tem cronômetro (30s)
+ [OK] Não libera outra pergunta com uma ativa (RN03/RN10)
+ [OK] Acerto vale pontos pela dificuldade (+bônus) (MEDIUM: 30 pts)
+ [OK] Competição concluída com pontuação (255 pts, sequência 8)
+ [OK] 2 tentativas: 1º erro "tente de novo", 2º erro encerra (RN07/RN09)
+ [OK] Fase bloqueada para quem não concluiu a anterior (RN11)
+
+== Modo Curiosidades ==
+ [OK] Ficha (capital, caminho e curiosidades) dos 62 locais
+ [OK] Bahia › Região Nordeste › Brasil › América do Sul
+ [OK] Exploração registra o local e as regiões acima dele (70 áreas (35 países + 27 estados + 3 regiões das Américas + 5 regiões do Brasil))
+
+== Mapa físico (ESP32) — heartbeat, vínculo, toques, RN20 ==
+ [OK] Heartbeat registra o mapa como conectado
+ [OK] Toque sem partida = curiosidade (touch.unbound)
+ [OK] Pino desconhecido é rejeitado (RN05)
+ [OK] Partida vinculada ao mapa
+ [OK] Toque certo no estado responde: LED verde + faixa de áudio (Encontre a Paraíba (PB) 5D:10)
+ [OK] Mapa sem sinal não pode ser vinculado (RN20)
+ [OK] Evento "mapa desconectado" é publicado
+
+== Todas as perguntas respondidas pelo mapa físico ==
+ [OK] 169/169 perguntas respondidas corretamente pelo pino certo
+
+== Progresso e conquistas do aluno ==
+ [OK] Progresso por fase calculado (1 fases concluídas)
+ [OK] Fase 2 liberada depois de concluir a fase 1
+ [OK] Conquistas calculadas (7)
+ [OK] Conquistas desbloqueadas pelo que foi jogado (Capitão, Curioso, Desbravador, Brasileirinho)
+ [OK] Resumo do aluno (pontos, acertos, evolução) (255 pts, 95% acertos)
+
+== Área do professor ==
+ [OK] Painel: turmas, alunos e média (média 95%)
+ [OK] Ranking só com partidas concluídas (RN21)
+ [OK] Relatório por aluno
+ [OK] Atividade da turma aparece só para os alunos da turma
+ [OK] Notificações do professor
+
+[OK] Tudo certo: 58/58 verificações passaram.
+
+
+#####################################################################
+# 2) php vendor/bin/phpunit --testdox
+#####################################################################
+PHPUnit 12.5.44 by Sebastian Bergmann and contributors.
+
+Runtime:       PHP 8.3.6
+Configuration: /home/claude/amerimapa/phpunit.xml
+
+Time: 00:14.060, Memory: 60.50 MB
+
+Full Coverage (Tests\Feature\FullCoverage)
+ ✔ Every public and student api route
+ ✔ Every teacher api route
+ ✔ Registration of student and teacher api and web
+ ✔ Every profile option
+ ✔ All 62 areas of the physical map
+ ✔ Competition answered entirely by the esp32
+ ✔ Every web screen for each profile
+ ✔ Verification command passes
+
+Game Flow (Tests\Feature\GameFlow)
+ ✔ Full match answering on screen
+ ✔ Quiz allows two attempts then closes question
+ ✔ Locked phase is rejected for students
+ ✔ Esp32 touch answers bound match
+ ✔ Offline map cannot be bound
+ ✔ Questions are staff only and validation format
+ ✔ Web pages render for student and teacher
+ ✔ New screens and flows
+ ✔ Training difficulty curiosities and brazil states
+
+Scoring Policy (Tests\Unit\ScoringPolicy)
+ ✔ Base points by difficulty
+ ✔ Retry is worth half
+ ✔ Training has no competitive score
+ ✔ Speed and streak bonus
+ ✔ Touching a country answers its region
+
+OK (22 tests, 864 assertions)
+
+
+#####################################################################
+# 3) bash tests/terminal/testar_api.sh http://127.0.0.1:8000
+#####################################################################
+
+== 1. Saúde e conteúdo público ==
+✔ GET    /health                                          → 200  
+✔   banco = up
+✔ GET    /regions                                         → 200  
+✔   total de regiões no mapa = 70
+✔ GET    /regions?type=COUNTRY                            → 200  
+✔   países da América = 35
+✔ GET    /regions?type=STATE                              → 200  
+✔   estados do Brasil = 27
+✔ GET    /regions?type=REGION                             → 200  
+✔   partes da América = 3
+✔   regiões do Brasil = 5
+✔ GET    /regions/52/info                                 → 200  ficha da Bahia
+✔   capital da Bahia = Salvador
+✔   fica em = América do Sul › Brasil › Região Nordeste
+✔ GET    /regions/pin/5D:07                               → 200  pino 5D:07
+✔   pino aponta para = Bahia
+✔ GET    /regions/pin/9Z:99                               → 404  pino inexistente
+✔ GET    /game-modes                                      → 200  
+✔   modos = TRAINING,CHALLENGE,EXPLORATION,CLASSROOM
+✔   frase oficial do Treino = Modo de Treino
+✔ GET    /phases                                          → 200  
+✔ GET    /categories                                      → 200  
+✔ GET    /achievements                                    → 200  
+✔ GET    /avatars                                         → 200  
+✔ GET    /leaderboard                                     → 200  
+✔ GET    /activities                                      → 200  
+
+== 2. Cadastro e login (aluno e professor) ==
+✔ POST   /auth/register                                   → 201  cadastro de aluno
+✔   papel = STUDENT
+✔ POST   /auth/register                                   → 403  professor com código errado
+✔ POST   /auth/register                                   → 201  cadastro de professor
+✔   papel = TEACHER
+✔   vai para = /professor
+✔ POST   /auth/login                                      → 401  senha errada
+✔ POST   /auth/login                                      → 200  login da aluna
+✔ POST   /auth/login                                      → 200  login da professora
+✔ POST   /auth/guest                                      → 201  visitante
+✔ POST   /auth/forgot-password                            → 202  esqueci a senha
+✔ GET    /auth/me                                         → 200  
+
+== 3. Perfil do aluno (todas as opções) ==
+✔ GET    /players/3                                       → 200  
+✔ PATCH  /players/3                                       → 200  apelido + avatar
+✔   avatar = menina-2
+✔ PUT    /players/3/preferences                           → 200  acessibilidade
+✔   fonte grande = true
+✔ GET    /players/3/preferences                           → 200  
+✔ GET    /classes                                         → 200  
+✔ POST   /players/51/join-class                           → 200  entrar na turma pelo código
+✔   turma = Turma 1
+✔ POST   /players/51/join-class                           → 422  código inválido
+✔ GET    /players                                         → 403  aluno não lista alunos
+✔ GET    /dashboard/teacher                               → 403  aluno não vê painel do professor
+
+== 4. Treino (sem tempo, tentativas livres, sem pontos) ==
+✔ POST   /matches                                         → 201  iniciar treino fase 1
+✔ POST   /matches/140/next-question                       → 200  
+✔   sem cronômetro = null
+✔ POST   /matches/140/answers                             → 200  resposta errada
+✔   acertou? = false
+✔   LED = YELLOW
+✔ POST   /matches/140/answers                             → 200  resposta certa
+✔   acertou? = true
+✔   pontos no treino = 0
+✔ POST   /matches/140/next-question                       → 200  próxima pergunta
+✔ POST   /matches/140/skip                                → 200  pular pergunta
+✔ POST   /matches/140/finish                              → 200  encerrar treino
+✔   status = COMPLETED
+✔ GET    /matches/140/answers                             → 200  
+
+== 5. Competição (30 s, 2 tentativas, pontos e bônus) ==
+✔ POST   /matches                                         → 201  iniciar competição fase 1
+✔   cronômetro = 30
+✔ GET    /matches/141                                     → 200  resultado
+✔   partida concluída = COMPLETED
+✔   acertos = 8
+      pontos: 255 · melhor sequência: 8
+✔ POST   /matches                                         → 422  fase bloqueada para aluno novo
+✔ POST   /matches                                         → 422  Curiosidades não abre partida
+
+== 6. Curiosidades ==
+✔ POST   /regions/52/explore                              → 200  explorar a Bahia
+✔   curiosidade oficial = sim
+
+== 7. Progresso e conquistas do aluno ==
+✔ GET    /players/3/progress                              → 200  
+✔ GET    /players/3/summary                               → 200  
+✔ GET    /players/3/matches                               → 200  
+✔ GET    /players/3/achievements                          → 200  
+      conquistas da Sofia: 6 desbloqueadas
+✔ GET    /phases/available                                → 200  
+✔ GET    /matches                                         → 200  
+
+== 8. Mapa físico (ESP32) ==
+✔ POST   /hardware/heartbeat                              → 401  sem chave do dispositivo
+✔ POST   /hardware/heartbeat                              → 200  batimento
+✔ GET    /hardware/status                                 → 200  
+✔   mapa online = true
+✔ POST   /hardware/touches                                → 200  toque solto na Bahia
+✔   ação = NO_MATCH_BOUND
+✔   região = Bahia
+✔ POST   /hardware/touches                                → 422  pino desconhecido
+✔ POST   /matches                                         → 201  competição Perguntas do Brasil
+✔ POST   /hardware/bind-match                             → 200  ligar mapa à partida
+      Qual estado nordestino tem Salvador como capital? → pino 5D:07 → LED GREEN
+      Qual estado da Região Sul tem Florianópolis como capital? → pino 5F:01 → LED GREEN
+      Qual estado brasileiro tem Porto Velho como capital? → pino 5D:03 → LED GREEN
+      Qual estado brasileiro tem a cidade do Rio de Janeiro como capital? → pino 5E:09 → LED GREEN
+      Qual estado brasileiro tem Rio Branco como capital? → pino 5C:11 → LED GREEN
+      Qual estado brasileiro tem Palmas como capital e foi criado em 1988? → pino 5D:05 → LED GREEN
+      Qual estado brasileiro tem Porto Alegre como capital e faz fronteira com a Argentina e o Uruguai? → pino 5F:00 → LED GREEN
+      Qual estado brasileiro tem Teresina como capital? → pino 5E:00 → LED GREEN
+      Qual estado brasileiro tem Macapá como capital? → pino 5D:00 → LED GREEN
+      Qual estado da Região Norte tem Belém como capital? → pino 5D:02 → LED GREEN
+✔   perguntas respondidas pelo mapa = 10
+✔ GET    /hardware/events/poll?matchId=142&after=0        → 200  
+✔   evento de fim = number
+✔ POST   /hardware/unbind                                 → 200  desligar mapa
+
+== 9. Área do professor ==
+✔ GET    /players                                         → 200  
+✔ GET    /questions                                       → 200  
+✔ GET    /classes                                         → 200  
+✔ GET    /dashboard/teacher                               → 200  
+✔ GET    /notifications                                   → 200  
+✔ GET    /classes/1                                       → 200  
+✔ GET    /reports/classes/1                               → 200  relatório da turma
+✔ POST   /classes                                         → 201  criar turma
+      código da turma: SW5DZ9
+✔ PATCH  /classes/6                                       → 200  
+✔ POST   /players                                         → 201  cadastrar aluno
+✔ POST   /questions                                       → 201  criar pergunta
+✔ PATCH  /questions/170                                   → 200  
+✔ POST   /activities                                      → 201  criar atividade
+✔ GET    /activities/9                                    → 200  
+✔ PATCH  /activities/9                                    → 200  
+✔ DELETE /activities/9                                    → 204  
+✔ DELETE /questions/170                                   → 204  
+✔ DELETE /players/53                                      → 204  
+✔ DELETE /classes/6                                       → 204  
+✔ DELETE /matches/142                                     → 403  só admin apaga partidas
+
+== 10. Sair ==
+✔ POST   /auth/logout                                     → 204  
+✔ GET    /auth/me                                         → 401  token revogado
+
+ Resultado: 152 ok, 0 falhas

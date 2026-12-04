@@ -9,7 +9,7 @@
 
 <div class="grid g-3">
   <div class="stat green"><div class="ico"><x-icon name="trophy" /></div><div><div class="val">{{ $unlocked }}</div><div class="lbl">conquistas desbloqueadas</div></div></div>
-  <div class="stat blue"><div class="ico"><x-icon name="star" /></div><div><div class="val">{{ number_format($points, 0, ',', '.') }}</div><div class="lbl">pontos</div></div></div>
+  <div class="stat blue"><div class="ico"><x-icon name="star" /></div><div><div class="val" data-count="{{ $points }}">{{ number_format($points, 0, ',', '.') }}</div><div class="lbl">pontos</div></div></div>
   <div class="stat purple"><div class="ico"><x-icon name="target" /></div><div><div class="lbl">Próxima conquista:</div><div class="val" style="font-size:1.1rem">{{ $next ? $next['name'].' · '.$next['current'].'/'.$next['target'] : 'Todas conquistadas! 🎉' }}</div></div></div>
 </div>
 

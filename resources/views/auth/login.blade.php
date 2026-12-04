@@ -6,13 +6,10 @@
   <div class="landing-hero">
     <section>
       <span class="chip yellow"><x-icon name="sparkles" /> Explore · Descubra · Aprenda</span>
-      <h1 class="welcome-title">Bem-vindo ao<br><span class="rainbow">AmeriMapa!</span></h1>
+      <h1 class="welcome-title">Bem-vindo ao<br><span class="rainbow wave-text">AmeriMapa!</span></h1>
       <p class="muted" style="font-size:1.1rem;max-width:560px">Uma plataforma interativa que une tecnologia, educação e inclusão para tornar o aprendizado de geografia mais acessível, divertido e significativo para todos.</p>
 
-      <div style="position:relative;max-width:560px;margin:18px 0">
-        <img class="illus" src="{{ asset('images/ilustracoes/criancas-mapa-tatil.png') }}" alt="Duas crianças explorando o mapa tátil das Américas" style="width:100%;max-width:440px">
-        <span class="handwrite" style="position:absolute;right:10px;top:8px">Geografia tátil e interativa!</span>
-      </div>
+      <x-map-scene size="lg" style="max-width:500px;margin:18px 0" />
 
       <div class="grid g-4" style="max-width:560px">
         <div class="feature"><div class="ico" style="background:var(--green-50);color:var(--green)"><x-icon name="globe" /></div>Explore a América</div>
@@ -31,6 +28,7 @@
           <label><input type="radio" name="role" value="student" {{ old('role', 'student') === 'student' ? 'checked' : '' }}><div><b><x-icon name="user" /> Aluno</b><small>Acesse suas atividades, progresso e conquistas.</small></div></label>
           <label><input type="radio" name="role" value="teacher" {{ old('role') === 'teacher' ? 'checked' : '' }}><div><b><x-icon name="book" /> Professor</b><small>Gerencie turmas, crie atividades e acompanhe os resultados.</small></div></label>
         </div>
+        @if (session('status'))<div class="alert success"><x-icon name="check-circle" /> {{ session('status') }}</div>@endif
         @if ($errors->any())<div class="alert error"><x-icon name="x" /> {{ $errors->first() }}</div>@endif
         <div class="input-icon"><x-icon name="send" /><input class="input" type="email" name="email" value="{{ old('email') }}" placeholder="E-mail" required autocomplete="email" aria-label="E-mail"></div>
         <div class="input-icon"><x-icon name="lock" /><input class="input" type="password" name="password" placeholder="Senha" required autocomplete="current-password" aria-label="Senha"></div>
@@ -42,7 +40,10 @@
       </form>
 
       <div class="divider">ou</div>
-      <a class="btn btn-outline btn-block" href="{{ route('register') }}"><x-icon name="plus-circle" /> Criar uma conta</a>
+      <div class="grid g-2" style="gap:10px">
+        <a class="btn btn-outline" href="{{ route('register', ['perfil' => 'aluno']) }}"><x-icon name="user" /> Criar conta de aluno</a>
+        <a class="btn btn-outline" href="{{ route('register', ['perfil' => 'professor']) }}"><x-icon name="book" /> Criar conta de professor</a>
+      </div>
       <form method="POST" action="{{ route('guest.start') }}" style="margin-top:10px">
         @csrf
         <button class="btn btn-ghost btn-block" type="submit"><x-icon name="play" /> Jogar como visitante (sem salvar progresso)</button>

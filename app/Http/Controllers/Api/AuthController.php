@@ -19,7 +19,19 @@ class AuthController extends ApiController
             'name' => 'required|string|max:120',
             'email' => 'required|email|max:255',
             'password' => 'required|string|min:8|max:72',
+            'role' => 'sometimes|in:STUDENT,TEACHER',
+            'teacherCode' => 'required_if:role,TEACHER|nullable|string|max:60',
+            'classCode' => 'sometimes|nullable|string|max:8',
         ]);
+        $role = $data['role'] ?? User::STUDENT;
+        if ($role === User::TEACHER && ! hash_equals((string) config('amerimapa.teacher_signup_code'), (string) ($data['teacherCode'] ?? ''))) {
+            throw ApiException::forbidden('Código de professor inválido. Peça o código à coordenação da escola.');
+        }
+        $class = null;
+        if (! empty($data['classCode'])) {
+            $class = \App\Models\SchoolClass::findByCode($data['classCode'])
+                ?? throw ApiException::rule('INVALID_CLASS_CODE', 'Código de turma não encontrado. Confira com o seu professor.');
+        }
         $email = mb_strtolower(trim($data['email']));
         if (User::query()->where('email', $email)->exists()) {
             throw ApiException::conflict('Este e-mail já está cadastrado.', 'EMAIL_ALREADY_IN_USE');
@@ -28,8 +40,9 @@ class AuthController extends ApiController
             'name' => trim($data['name']),
             'email' => $email,
             'password_hash' => $data['password'],
-            'role' => User::STUDENT,
-            'avatar' => User::randomAvatar(),
+            'role' => $role,
+            'avatar' => User::randomAvatar($role === User::TEACHER),
+            'school_class_id' => $role === User::STUDENT ? $class?->id : null,
         ]);
 
         return $this->created($this->session($player));

@@ -4,7 +4,8 @@
 @section('content')
 <div class="page-head">
   <div><a href="{{ route('teacher.classes.index') }}" class="small bold"><x-icon name="arrow-left" /> Turmas</a>
-    <h1><span class="avatar c-{{ $class->color }}" style="border-radius:12px">{{ mb_substr($class->name, -1) }}</span> {{ $class->name }} <span class="chip">{{ $class->grade }}</span></h1></div>
+    <h1><span class="avatar c-{{ $class->color }}" style="border-radius:12px">{{ mb_substr($class->name, -1) }}</span> {{ $class->name }} <span class="chip">{{ $class->grade }}</span></h1>
+    <p class="small bold" style="margin-top:6px">Código para os alunos entrarem na turma: <span class="code-tag">{{ $class->join_code }}</span> <span class="muted">(no cadastro ou em Meu perfil)</span></p></div>
   <div class="row wrap">
     <a class="btn btn-outline" href="{{ route('teacher.reports', ['turma' => $class->id]) }}"><x-icon name="file" /> Relatório</a>
     <button class="btn btn-outline" type="button" data-show="#editar-turma"><x-icon name="edit" /> Editar</button>
