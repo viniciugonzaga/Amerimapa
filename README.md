@@ -1,305 +1,339 @@
 # 🌎 AmeriMapa
 
-Jogo educacional de geografia em que um **mapa tátil das Américas** (ESP32 + sensores capacitivos MPR121 + DFPlayer) é o controle do jogo.
-Cobre as **3 regiões e os 35 países das Américas** e o **Brasil detalhado: 5 regiões e 27 unidades federativas**, com capitais e curiosidades.
+Jogo educacional de geografia das **Américas** para crianças. O aluno responde às perguntas **tocando no mapa**:
+no **Mapa Digital** (na tela do computador, tablet ou projetor) ou no **Mapa Físico** (mapa tátil de madeira com ESP32 + sensores MPR121 + DFPlayer).
 
-**Dois perfis, telas diferentes:** o **aluno** joga (Início, Atividade, Progresso, Conquistas, Perfil) e o **professor** acompanha e gerencia (painel com turmas, atividades, perguntas, regiões/pinos, desempenho, relatórios e dispositivo IoT).
-
-**Três modos de jogo:**
-| Modo | Como funciona |
-|---|---|
-| **Treino** | perguntas de fácil a difícil, sem cronômetro, tentativas livres, sem pontuação competitiva e com uma curiosidade a cada resposta |
-| **Competição** | perguntas de fácil a difícil, 30 s por pergunta, 2 tentativas, 10/20/30 pontos + bônus de velocidade e de sequência, vale ranking |
-| **Curiosidades** | sem perguntas: toque em qualquer país ou estado (no mapa tátil ou na tela) e descubra capital, idioma e curiosidades |
-
-O professor ainda tem o **Modo Sala de Aula** (competição projetada para a turma toda).
-
-### 🖥️ Mapa Digital (substitui o mapa físico)
-
-Como o mapa de madeira não ficou pronto, o jogo tem um **mapa jogável na web** com **todas as funções do físico**, usando a mesma API:
-antes de **qualquer** jogo a tela pergunta **"Em qual mapa você vai jogar?" — Mapa Digital ou Mapa Físico** (com o status do ESP32).
-
-- mapa clicável das Américas e dos 27 estados, com **zoom** (rodinha, pinça, botões), **arrastar** e **camadas** (Américas, Norte, Central, Caribe, Sul, Brasil);
-- **HUD**: pergunta x de y, pontos, sequência, tentativas (corações), cronômetro em anel, vez da equipe;
-- **Legenda da pergunta** + botão **Ouvir áudio**: toca o MP3 da pergunta; se ele ainda não existir, mostra *"Áudio ainda em processamento, leia a legenda para resolver a pergunta."*;
-- **LED virtual** (verde/amarelo/vermelho) e sons, exatamente como o `feedback.led` da API; a resposta certa pisca no mapa;
-- **equipes** na mesma tela (2 a 4), com placar e pódio — vários jogadores;
-- Treino, Competição, Sala de Aula e Curiosidades; central em **`/mapa-digital`**; respostas gravadas com `source = DIGITAL`.
-
-Guia completo (instalação, cada botão, áudios): **`docs/MAPA_DIGITAL.txt`** · lista dos MP3 a gravar: **`docs/AUDIOS_MAPA_DIGITAL.txt`**.
-
-**Banco oficial de perguntas:** as perguntas, respostas e curiosidades dos 35 países e 27 estados e os textos de cada modo vêm do documento **`docs/AMERIMAPA-Frases.docx`** (convertido em `database/seeders/data/banco_perguntas.php`).
-
-**Documentos do projeto (`docs/`):**
-| Arquivo | Conteúdo |
-|---|---|
-| `docs/FLUXO_ALUNO.txt` | tudo o que o aluno acessa, o que faz em cada tela e o que cada atividade/modo envolve |
-| `docs/FLUXO_PROFESSOR.txt` | o mesmo para o professor (turmas, códigos, atividades, Sala de Aula, perguntas, relatórios, dispositivo, pinos) |
-| `docs/RELATORIO_TESTES.txt` | saída real dos testes: PHPUnit, `amerimapa:verificar` e o teste de terminal da API |
-| `docs/AMERIMAPA-Frases.docx` | banco oficial de perguntas, respostas, curiosidades e frases dos modos |
-| `docs/MAPA_DIGITAL.txt` | como instalar e como funciona o Mapa Digital (HUD, camadas, áudio, LED, equipes) |
-| `docs/AUDIOS_MAPA_DIGITAL.txt` | nome e texto de cada MP3 (perguntas, feedback, curiosidades) para `public/audio/` |
-Este repositório junta tudo em **um único projeto Laravel**:
-
-- a **API REST** do repositório do Matheus (`amerimapa-api`, Node/Express/Prisma) portada para Laravel, com **o mesmo contrato** (`/api/v1`, mesmos endpoints, mesmos códigos de erro, mesmos pinos do hardware) — o firmware do ESP32 não muda;
-- a base Laravel do repositório do Vinícius, agora com **todas as telas** (aluno, professor, login, visitante);
-- o **banco** do documento "Regras do jogo" (modelo físico), estendido para turmas, atividades, conquistas, acessibilidade e o dispositivo IoT.
-
-```
-MAPA → SENSORES (MPR121) → ESP32 → API Laravel (/api/v1) → MySQL → FEEDBACK (tela · áudio DFPlayer · LEDs)
-```
+Cobre as **3 partes da América**, os **35 países** e o **Brasil detalhado: 5 regiões e 27 unidades federativas**, com capitais, siglas,
+**169 perguntas** (fácil, médio e difícil) e as **curiosidades oficiais** do documento `docs/AMERIMAPA-Frases.docx`.
 
 Equipe: Sofia de Oliveira · Vinícius Gonzaga · Mariana Rigueiro · Matheus Mendonça · Kevin Silva
 
+> 📄 **Documentação técnica completa (Word):** `docs/AmeriMapa_Documentacao_Tecnica.docx` — como o projeto funciona, arquitetura,
+> cada pasta e arquivo usado, banco, API, mapa digital, hardware, segurança e testes.
+
 ---
 
-## 1. Requisitos
+## Sumário
+
+1. [O que mudou nesta versão](#1-o-que-mudou-nesta-versão)
+2. [Visão geral](#2-visão-geral)
+3. [Requisitos](#3-requisitos)
+4. [Como rodar (Windows + XAMPP)](#4-como-rodar-windows--xampp)
+5. [Contas: demonstração, aluno, professor e administrador](#5-contas)
+6. [Mapa Digital](#6-mapa-digital)
+7. [Mapa Físico (ESP32) e simulador](#7-mapa-físico-esp32-e-simulador)
+8. [Telas](#8-telas)
+9. [Regras do jogo → código](#9-regras-do-jogo--código)
+10. [Banco de dados](#10-banco-de-dados)
+11. [API `/api/v1`](#11-api-apiv1)
+12. [Estrutura de pastas](#12-estrutura-de-pastas)
+13. [Visual, imagens e áudios](#13-visual-imagens-e-áudios)
+14. [Testes](#14-testes)
+15. [Segurança](#15-segurança)
+16. [Produção](#16-produção)
+17. [Documentos do projeto](#17-documentos-do-projeto)
+
+---
+
+## 1. O que mudou nesta versão
+
+| Área | Mudança |
+|---|---|
+| **Mapa Digital** (novo) | Mapa jogável na web que substitui o mapa físico: clicável, com zoom, camadas, HUD, legenda da pergunta, botão de áudio, LED virtual, sons, equipes e os mesmos modos/regras da API. Central em `/mapa-digital`. |
+| **Escolha do mapa** (novo) | Antes de **qualquer** jogo aparece "Em qual mapa você vai jogar?" — Mapa Digital ou Mapa Físico (com status do ESP32). |
+| **Áudios** (novo) | Pasta `public/audio/`. Se o MP3 existir, "Ouvir áudio" toca; se não, mostra *"Áudio ainda em processamento, leia a legenda para resolver a pergunta."* Lista de arquivos em `docs/AUDIOS_MAPA_DIGITAL.txt`. |
+| **API** | Respostas aceitam `source: "DIGITAL"`; perguntas trazem `category` e `audioUrl`; o feedback traz `audioUrl`; as fichas de região e o resultado trazem o áudio da curiosidade. Nova migração `2026_12_08_000001`. |
+| **Navegação** | Indicador do item selecionado refeito: a "bolha" azul fica sempre no item ativo, o hover tem realce próprio (fundo azul-claro tracejado), clique com efeito de afundar, foco por teclado visível. Menu lateral do professor com os mesmos efeitos. |
+| **Fundo** | Avião de papel removido do céu animado. |
+| **Cadastro** | Conta de **professor** pelo cadastro com **código de professor**; aluno entra na turma pelo **código da turma**. |
+| **Perfil** | Todas as opções funcionando: avatar, nome, apelido, e-mail, senha, acessibilidade, Minha turma, excluir conta. |
+| **Banco oficial** | Perguntas, respostas, curiosidades e frases dos modos vindas do `AMERIMAPA-Frases.docx`. |
+| **Correções** | Código da Região Sudeste (`BRR-SE`) não colide mais com Sergipe (`BR-SE`); limites de tentativas separados para login, cadastro e "esqueci a senha". |
+| **Testes** | `php artisan amerimapa:verificar` (63 conferências), PHPUnit (27 testes / 937 verificações), teste de terminal com curl (162 conferências). |
+
+## 2. Visão geral
+
+**Dois perfis com telas diferentes**
+- **Aluno** joga: Início · Atividade · Progresso · Conquistas · Perfil (navegação inferior) + Mapa Digital.
+- **Professor** acompanha e gerencia: painel, turmas, atividades, Sala de Aula, perguntas, regiões/pinos, desempenho, relatórios, dispositivo IoT e Mapa Digital (menu lateral). O **administrador** também cadastra professores.
+
+**Modos de jogo**
+
+| Modo | Regras |
+|---|---|
+| **Treino** | sem cronômetro, tentativas livres, não vale pontos, curiosidade a cada acerto |
+| **Competição** | 30 s por pergunta, 2 tentativas, 10/20/30 pontos (fácil/médio/difícil) + bônus de velocidade e de sequência, ranking |
+| **Curiosidades** | sem perguntas: toque em qualquer país/estado e veja capital, idioma, onde fica e a curiosidade oficial |
+| **Sala de Aula** (professor) | competição projetada para a turma: 40 s, 1 tentativa, vale pontos; no mapa digital, com equipes |
+
+**Fases:** 1 Regiões · 2 Países das Américas · 3 Perguntas das Américas (banco oficial) · 4 Estados do Brasil · 5 Perguntas do Brasil (banco oficial) · 6 Grandes desafios.
+Cada fase abre quando a anterior tem a pontuação mínima **ou** 60% de acertos (professor abre todas).
+
+```
+                       ┌── Mapa Digital (navegador) ── POST /matches/{id}/answers {source: DIGITAL}
+ALUNO / PROFESSOR ─────┤
+                       └── Mapa Físico: toque → MPR121 → ESP32 ── POST /hardware/touches {pin}
+                                                    │
+                              API Laravel /api/v1 ──┴── MySQL
+                                                    │
+                    FEEDBACK: LED (verde/amarelo/vermelho) · áudio (MP3/DFPlayer) · tela · curiosidade
+```
+
+## 3. Requisitos
 
 | Ferramenta | Versão |
 |---|---|
-| PHP | 8.3+ (extensões: `pdo_mysql`, `mbstring`, `xml`, `curl`, `zip`, `intl`) |
+| PHP | 8.3+ (extensões `pdo_mysql`, `mbstring`, `xml`, `curl`, `zip`, `intl`) |
 | Composer | 2.x |
-| MySQL | 8.x (ou MariaDB 10.6+) — para testes rápidos também funciona com SQLite |
+| MySQL | 8.x ou MariaDB 10.6+ (para testes também roda com SQLite) |
 
 **Não precisa de Node/npm**: o front é Blade + CSS + JavaScript puros em `public/`.
 
-## 2. Comandos para rodar (Windows + XAMPP/phpMyAdmin)
+## 4. Como rodar (Windows + XAMPP)
 
 O `.env` já vem pronto para o MySQL do XAMPP: banco `amerimapa`, usuário `root`, senha vazia, `127.0.0.1:3306`.
-Se o seu MySQL tiver senha, preencha `DB_PASSWORD` no `.env`.
 
-1. No XAMPP, ligue **Apache** e **MySQL**.
-2. No phpMyAdmin (http://localhost/phpmyadmin) crie o banco **`amerimapa`** com agrupamento **`utf8mb4_unicode_ci`**.
-3. Escolha **um** jeito de criar as tabelas:
-
-   **Opção A — pelo Laravel (recomendado):**
+1. No XAMPP ligue **Apache** e **MySQL**.
+2. No phpMyAdmin crie o banco **`amerimapa`** (agrupamento `utf8mb4_unicode_ci`).
+3. No terminal, dentro da pasta do projeto:
    ```powershell
    composer install
-   php artisan migrate --seed
-   ```
-
-   **Opção B — importando no phpMyAdmin:** selecione o banco `amerimapa` → aba **Importar** →
-   arquivo `database/amerimapa_completo.sql` → Executar. Já vem com estrutura + todos os dados de demonstração.
-   Depois rode só `composer install`.
-
-4. Suba o servidor:
-   ```powershell
+   php artisan migrate --seed          # cria as tabelas e os dados
+   php artisan optimize:clear
+   php artisan amerimapa:verificar     # deve terminar em "Tudo certo: 63/63"
    php artisan serve
    ```
-   Abra **http://127.0.0.1:8000**.
+   Abra **http://127.0.0.1:8000** (na primeira vez, Ctrl+F5).
 
-Para recomeçar o banco do zero a qualquer momento: `php artisan migrate:fresh --seed`.
+   *Alternativa:* importar `database/amerimapa_completo.sql` no phpMyAdmin (estrutura + dados) e rodar só `composer install`.
 
-> Se trocar de máquina, gere uma nova chave com `php artisan key:generate`. Não suba o `.env` para o GitHub (ele já está no `.gitignore`).
+**Atualizando de uma versão anterior:** copie os arquivos por cima, rode `composer install`, `php artisan migrate` (só a migração nova) e `php artisan optimize:clear`.
+Para recomeçar do zero: `php artisan migrate:fresh --seed`.
+
+> Ao trocar de máquina: `php artisan key:generate`. Não suba o `.env` para o GitHub.
+
+## 5. Contas
 
 ### Contas de demonstração (senha `amerimapa123`)
 
 | Perfil | E-mail |
 |---|---|
-| Aluna (Sofia Almeida, Turma 2) | `sofia@amerimapa.com` |
+| Aluna (Sofia, Turma 2) | `sofia@amerimapa.com` |
 | Professora (Prof. Mariana, 5 turmas) | `mariana@amerimapa.com` |
-| Administrador | `admin@amerimapa.com` (definido em `SEED_ADMIN_*`) |
+| Administrador | `admin@amerimapa.com` (definido em `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD`) |
 | 47 alunos de exemplo | `aluno1@amerimapa.com` … `aluno47@amerimapa.com` |
 
-Também dá para **jogar como visitante** (RN01 — progresso não é salvo).
+Também dá para **jogar como visitante** (o progresso não é salvo).
 
-### Criar contas novas
+### Criar conta de aluno
+`/cadastro` → **Sou aluno**. O campo **Código da turma** (opcional, 6 letras/números) coloca o aluno direto na turma.
+O código aparece no cartão de cada turma em **Professor → Turmas**. Depois, o aluno pode entrar/trocar de turma em **Perfil → Minha turma**.
 
-- **Aluno:** `/cadastro` → "Sou aluno". O campo **Código da turma** (opcional) coloca o aluno direto na turma.
-  O código (6 letras/números) aparece no cartão de cada turma em **Professor → Turmas**. O aluno também pode entrar/trocar de turma depois em **Perfil → Minha turma**.
-- **Professor:** `/cadastro?perfil=professor` (ou o botão "Criar conta de professor" no login) → "Sou professor" e o
-  **Código de professor**, definido no `.env`:
-  ```
-  TEACHER_SIGNUP_CODE=PROFESSOR-AMERIMAPA
-  ```
-  Troque esse valor e passe só para os professores — sem ele, ninguém consegue criar conta de professor.
+### Criar conta de professor — de onde vem o código
+O **código de professor** não vem de nenhum sistema externo: **é um valor que vocês mesmos definem no arquivo `.env`** do projeto.
 
-### Sem o mapa físico? Use o simulador
-
-Em outro terminal, com uma atividade aberta no navegador:
-
-```bash
-php artisan amerimapa:mapa --auto          # "toca" sozinho no país certo (~75% de acerto)
-php artisan amerimapa:mapa --auto --acerto=50
-php artisan amerimapa:mapa                 # interativo: digite um pino (5B:11), ISO (BRA) ou nome (Brasil)
+```env
+TEACHER_SIGNUP_CODE=PROFESSOR-AMERIMAPA
 ```
 
-O simulador usa exatamente o mesmo serviço dos endpoints `POST /hardware/heartbeat` e `POST /hardware/touches`.
+- O valor que vem pronto é **`PROFESSOR-AMERIMAPA`** (também é o padrão em `config/amerimapa.php` se a linha não existir).
+- Quem cuida do servidor (a "coordenação": a equipe do projeto ou a escola) escolhe o código, troca essa linha e passa o código **só para os professores**.
+- Depois de mudar o `.env`, rode `php artisan optimize:clear` (ou `php artisan config:clear`).
+- Para criar a conta: tela de login → **"Criar conta de professor"** (ou `/cadastro?perfil=professor`) → **Sou professor** → nome, e-mail, senha e o **Código de professor**. Código errado = a conta não é criada.
 
-### Testes (3 camadas)
+**Outro jeito, sem código:** entre como **administrador** (`admin@amerimapa.com`) → menu **Professores** → **Novo professor** (nome, e-mail, senha, papel Professor ou Administrador).
 
-**1. Verificação completa do sistema** — roda no próprio banco, dentro de uma transação desfeita no final (não altera nada):
-```bash
-php artisan amerimapa:verificar             # resumo
-php artisan amerimapa:verificar --detalhes  # mostra cada conferência
-```
-63 conferências: as 3 regiões, os 35 países e os 27 estados (cada um na região certa, com capital, sigla e curiosidade oficial),
-os 62 pinos (únicos e no formato `5A:00`), as 169 perguntas (todas com resposta tocável no mapa físico, as 62 oficiais presentes),
-os modos, cadastro/código da turma, Treino, Competição (tempo, 2 tentativas, pontos, fase bloqueada), Curiosidades,
-hardware (batimento, toque solto, pino desconhecido, ligar partida, LED, mapa offline), **cada uma das 169 perguntas respondida
-pelo toque no pino certo**, o **mapa digital** (62 áreas clicáveis, 169 perguntas respondíveis clicando, partida com `source = DIGITAL`), progresso, conquistas e área do professor.
+## 6. Mapa Digital
 
-**2. Testes automatizados (PHPUnit)** — banco SQLite em memória:
-```bash
-php vendor/bin/phpunit
-```
-27 testes / 937 verificações: pontuação, tentativas, dificuldade, todas as rotas da API por perfil (aluno, professor e o que cada um
-**não** pode acessar), cadastro de aluno e de professor (API e tela, com código certo e errado), todas as opções do perfil
-(avatar, acessibilidade, senha, turma, excluir conta), as 62 áreas do mapa físico, o banco oficial inteiro, uma Competição
-respondida só pelo ESP32, todas as telas do aluno e do professor e o **Mapa Digital** (escolha digital/físico em todo início, telas, central, respostas DIGITAL e áudios).
+Mapa jogável na web que faz tudo o que o mapa físico faria, usando a **mesma API**. Guia detalhado em **`docs/MAPA_DIGITAL.txt`**.
 
-**3. Teste de ponta a ponta pelo terminal (curl)** — com o servidor rodando, chama a API de verdade (162 conferências):
-```bash
-php artisan migrate:fresh --seed
-php artisan serve
-# em outro terminal (no Windows use o Git Bash; precisa do jq: winget install jqlang.jq)
-bash tests/terminal/testar_api.sh http://127.0.0.1:8000
-```
-Cobre saúde, conteúdo, cadastro/login, perfil, Treino, Competição, mapa digital, Curiosidades, progresso, conquistas, ESP32
-(com uma Competição inteira respondida pelos pinos) e todo o CRUD do professor. A saída de uma execução real está em `docs/RELATORIO_TESTES.txt`.
+**Como se chega nele**
+- Cartão azul **Mapa Digital** no Início e em Atividade; item **Mapa digital** no menu do professor → central **`/mapa-digital`** (modo, dificuldade, fase ou missão).
+- Todo botão que começa um jogo (Treinar, Competir, Jogar de novo, Iniciar aula, Curiosidades) mostra antes **"Em qual mapa você vai jogar?"**. A última escolha fica destacada; no jogo há o botão **Usar mapa físico**. Por URL: `&mapa=digital` ou `&mapa=fisico`.
 
----
+**O que tem na tela**
+- **HUD**: pergunta x de y com bolinhas de acerto/erro, pontos, sequência (pega fogo a partir de 3), tentativas (corações), cronômetro em anel (fica vermelho nos 5 s finais), vez da equipe.
+- **Mapa**: 35 países + 27 estados clicáveis; arrastar, zoom (rodinha, dois dedos, duplo clique, botões + −, "ver a missão"); camadas **Américas · Norte · Central · Caribe · Sul · Brasil**; círculos de toque nas ilhas pequenas; legenda de cores; **LED virtual** e indicador de som.
+- **Legenda da pergunta**: categoria, dificuldade, texto e **Ouvir áudio** (tecla A).
+- **Resposta**: Sua escolha → **Responder** (Enter) / Limpar (Esc). Com "Confirmar antes de responder" desligado, o toque já responde (igual ao mapa físico).
+- **Retorno**: LED verde (acertou), amarelo (tente de novo), vermelho (fechou); resposta certa piscando no mapa; pontos com bônus; "Você sabia?" + Ouvir curiosidade; próxima pergunta automática na Competição/Sala de Aula.
+- **Ajustes** (salvos no navegador): confirmar antes, nomes no hover e cores das regiões (só Treino, para não entregar a resposta), áudio automático, sons.
+- **Equipes**: 2 a 4 na mesma tela, vez de cada uma, placar e pódio.
+- **Curiosidades digital**: busca (aceita sigla), "Me surpreenda!", "Próximo não explorado", explorados em dourado, barras por parte da América.
+- Abertura com as frases oficiais do modo, contagem 3-2-1, ajuda "Como jogar", atalhos de teclado, lista acessível para leitor de tela.
 
-## 3. Telas
+Na Competição e na Sala de Aula o nome do lugar **não aparece** antes de responder (como no mapa tátil).
 
-**Entrada:** login/landing (a aba Aluno/Professor é conferida no login, lembrar-me, criar conta, jogar como visitante), cadastro, esqueci a senha (o pedido aparece nas notificações do professor da turma), termos, privacidade, suporte, documentação da API (`/docs/api`).
+## 7. Mapa Físico (ESP32) e simulador
 
-**Aluno** (navegação inferior: Início · Atividade · Progresso · Conquistas · Perfil). Em **Atividade** o aluno escolhe o modo (Treino, Competição ou Curiosidades), depois a missão ou a fase e a dificuldade (Todas, Fácil, Médio, Difícil):
+Firmware em `hardware/amerimapa_esp32/` e ligações em `hardware/README.md`: 6 placas MPR121 (5A–5F, dois barramentos I2C) = **62 áreas** (35 países + 27 estados), DFPlayer e LED RGB.
 
-| Tela | Rota | O que tem |
-|---|---|---|
-| Início | `/inicio` | saudação, próxima missão, progresso geral, conquistas, últimas partidas |
-| Atividade | `/atividades` | os 3 modos de jogo e as missões (Treinar / Competir) |
-| Treino / Competição | `/atividades/treino`, `/atividades/competicao` | escolha da dificuldade, da missão ou da fase (bloqueio por fase — RN11) |
-| Jogar | `/jogar` | pergunta, barra de perguntas, status do mapa físico, mapa SVG clicável com zoom na região, lista acessível, ouvir instruções, cronômetro (Desafio), feedback colorido + voz, pontos |
-| Curiosidades | `/curiosidades` | toque em qualquer país ou estado (tela ou mapa tátil): capital, idioma, caminho (ex.: América do Sul › Brasil › Região Nordeste) e curiosidades; vista Américas/Brasil, "Me surpreenda!" |
-| Resultado | `/partidas/{id}/resultado` | pontos, acertos, sequência, resposta por pergunta, novas conquistas |
-| Progresso | `/progresso` | anel de progresso, atividades concluídas, evolução (7/15/30 dias), "Vamos revisar?", fases |
-| Conquistas | `/conquistas` | 7 emblemas com progresso + ranking da turma |
-| Perfil e acessibilidade | `/perfil` | "Editar perfil" (avatar, nome, apelido, e-mail), trocar senha, fonte maior, alto contraste, áudio, reduzir animações, **Minha turma** (entrar com o código), tutorial em áudio, **Excluir minha conta**, sair |
-
-**Professor** (menu lateral): Visão geral (KPIs, gráfico por turma com período 7/15/30 dias, notificações no sino, atividades recentes, turmas, acesso rápido, dispositivo IoT, ranking), Turmas e alunos (CRUD + cadastro de alunos e troca de senha), Atividades do mapa (CRUD com seletor de perguntas + **Modo Sala de Aula**), Perguntas (CRUD), Regiões e pinos (trocar o pino de cada país), Desempenho e ranking (onde a turma mais erra), Relatórios (exportação CSV para Excel), Dispositivo IoT (status em tempo real e últimos eventos), busca. O **administrador** tem também a tela **Professores** (cadastrar, editar, trocar senha e remover professores).
-
-## 4. Regras de negócio → código
-
-| Regra | Onde |
-|---|---|
-| RN01 visitante × cadastrado | `AuthController::guest`, `Actor`, partidas com `guest_id` |
-| RN02 modo + fase | `MatchService::start` |
-| RN03 / RN10 uma pergunta ativa | `matches.active_question_id` + `QUESTION_STILL_ACTIVE` |
-| RN04 / RN05 / RN19 resposta pelo mapa, pino único | `HardwareService::touch`, `map_regions.hardware_pin` (unique) |
-| RN06 / RN07 / RN17 acerto, erro, feedback | `AnswerFeedback` (mensagem + faixa do DFPlayer + cor do LED) |
-| RN08 pontuação 10/20/30 + bônus | `ScoringPolicy` |
-| RN09 tentativas | `game_modes.max_attempts` (NULL = ilimitado no Treino) |
-| RN11 progressão | `ProgressionPolicy`: fase anterior concluída com `min_unlock_score` pontos ou 60% de acertos |
-| RN12 / RN13 cronômetro e tempo esgotado | `MatchService::resolveExpiredQuestion` (TIMEOUT) |
-| RN14 progresso salvo | a cada resposta (`match_answers`) |
-| RN15 cadastro de perguntas | `questions` + validação |
-| RN16 sem repetição imediata | `QuestionSelector` |
-| RN18 acessibilidade | `player_preferences`, voz (Web Speech), alto contraste, fonte, lista acessível no jogo |
-| RN20 falha de comunicação | heartbeat + `devices.last_seen_at`, eventos `device.offline`, bind recusado com `DEVICE_OFFLINE` |
-| RN21 ranking só com partidas concluídas | `LeaderboardController`, `StatsService::ranking` |
-| RN22 conteúdo expansível | regiões hierárquicas (América › País › Região do Brasil › Estado), curiosidades em `region_curiosities`, atividades montadas pelo professor |
-
-## 5. Banco de dados
-
-Migrations em `database/migrations`. Para o phpMyAdmin há o `database/amerimapa_completo.sql` (estrutura + dados de demonstração).
-
-| Tabela | Do documento | Observação |
-|---|---|---|
-| `players` | JOGADORES | + apelido, avatar, turma, papel (STUDENT/TEACHER/ADMIN) |
-| `map_regions` | REGIOES_MAPA | + hierarquia, ISO (liga ao desenho SVG), capital, idioma |
-| `categories`, `phases`, `questions`, `game_modes` | CATEGORIA, FASES, PERGUNTAS, MODOS_JOGO | iguais à API do Matheus |
-| `matches`, `match_answers` | PARTIDAS, RESPOSTAS_PARTIDAS (TENTATIVA_RESPOSTA) | uma linha por tentativa, tempo em ms |
-| `school_classes`, `activities`, `activity_question` | — | turmas e atividades do professor |
-| `achievements`, `player_achievements`, `explored_regions` | — | conquistas |
-| `player_preferences` | — | acessibilidade |
-| `devices`, `game_events` | HARDWARE_SENSOR | estado dos mapas e eventos em tempo real |
-| `access_tokens` | — | tokens Bearer da API (só o hash) |
-
-Os nomes de tabelas/colunas seguem o `schema.prisma` do Matheus (inglês, snake_case); o JSON da API usa camelCase, como na versão Node.
-
-## 6. API (`/api/v1`)
-
-Lista completa em **`/docs/api`**. Resumo do fluxo de jogo:
-
-```
-POST /auth/login | /auth/guest          → token
-POST /matches { activityId }            → partida
-POST /hardware/bind-match { deviceId, matchId }   (opcional: respostas pelo mapa físico)
-POST /matches/{id}/next-question        → pergunta ativa
-POST /matches/{id}/answers { regionId } → feedback   (ou o toque do ESP32)
-GET  /hardware/events/poll?matchId=..&after=..     → eventos em tempo real
-```
-
-### Contrato do ESP32 (igual ao da API Node)
-
-Headers: `X-Device-Key: <DEVICE_API_KEY do .env>` e `X-Device-Id: map-01`.
+Contrato (headers `X-Device-Key` = `DEVICE_API_KEY` do `.env` e `X-Device-Id: map-01`):
 
 | Chamada | Corpo | Resposta útil |
 |---|---|---|
-| `POST /api/v1/hardware/heartbeat` (a cada ~5 s) | `{"firmwareVersion":"1.0.0","sensorsOk":true,"batteryLevel":80}` | `boundMatchId` |
-| `POST /api/v1/hardware/touches` (a cada toque) | `{"pin":"5B:11"}` | `data.device.led` (`GREEN`/`RED`/`YELLOW`), `data.device.audioTrack` (faixa do DFPlayer) |
+| `POST /api/v1/hardware/heartbeat` (a cada ~5 s) | `{"firmwareVersion":"1.0.0","sensorsOk":true}` | `boundMatchId` |
+| `POST /api/v1/hardware/touches` (a cada toque) | `{"pin":"5B:11"}` | `data.device.led`, `data.device.audioTrack` |
 
-Pinos: `5A:00…5A:02` América do Norte · `5A:03…5A:09` América Central · `5A:10…5B:10` Caribe · `5B:11…5C:10` América do Sul (veja/edite em **Professor → Regiões e pinos**). O sketch Arduino de exemplo continua válido: `docs/ESP32_INTEGRATION.md` do repositório `amerimapa-api`.
+Sem o mapa físico, além do Mapa Digital existe o **simulador de terminal**:
+```bash
+php artisan amerimapa:mapa --auto            # toca sozinho no lugar certo (~75% de acerto)
+php artisan amerimapa:mapa                   # interativo: digite um pino (5B:11), ISO (BRA) ou nome
+```
 
-## 7. Estrutura
+## 8. Telas
+
+**Entrada:** login, cadastro (aluno/professor), esqueci a senha, visitante, termos, privacidade, suporte, documentação da API (`/docs/api`).
+
+**Aluno**
+
+| Tela | Rota | O que tem |
+|---|---|---|
+| Início | `/inicio` | saudação, cartão Mapa Digital, próxima missão, progresso, conquistas, últimas partidas |
+| Atividade | `/atividades` | modos, cartão Mapa Digital, missões |
+| Treino / Competição | `/atividades/treino`, `/atividades/competicao` | dificuldade, missão ou fase (bloqueio por fase) |
+| Mapa Digital | `/mapa-digital` | central do mapa digital |
+| Escolha do mapa | `/jogar?...`, `/curiosidades` | "Em qual mapa você vai jogar?" |
+| Jogar (digital) | `/jogar?...&mapa=digital` | HUD, mapa clicável, legenda, áudio, LED, equipes |
+| Jogar (físico) | `/jogar?...&mapa=fisico` | status do ESP32, respostas pelo mapa tátil (com mapa da tela como reserva) |
+| Curiosidades | `/curiosidades?mapa=digital` ou `fisico` | ficha do lugar e curiosidade oficial |
+| Resultado | `/partidas/{id}/resultado` | pontos, acertos, sequência, cada resposta (etiqueta "mapa digital"/"mapa físico"), conquistas |
+| Progresso | `/progresso` | anel, atividades, evolução por período, "Vamos revisar?", fases |
+| Conquistas | `/conquistas` | 7 emblemas + ranking |
+| Perfil | `/perfil` | avatar, dados, senha, acessibilidade, Minha turma, tutorial, excluir conta, sair |
+
+**Professor** (`/professor/...`): Visão geral (KPIs, gráficos, notificações, ranking, status do mapa), Turmas e alunos (código da turma, cadastro e senha de alunos), Atividades do mapa + **Modo Sala de Aula**, **Mapa digital**, Perguntas, Regiões e pinos, Desempenho, Relatórios (CSV), Dispositivo IoT, busca. **Administrador:** Professores.
+
+Fluxos completos: `docs/FLUXO_ALUNO.txt` e `docs/FLUXO_PROFESSOR.txt`.
+
+## 9. Regras do jogo → código
+
+| Regra | Onde |
+|---|---|
+| RN01 visitante × cadastrado | `AuthController::guest`, `Domain/Actor`, partidas com `guest_id` |
+| RN02 modo + fase | `MatchService::start` |
+| RN03/RN10 uma pergunta ativa | `matches.active_question_id` + erro `QUESTION_STILL_ACTIVE` |
+| RN04/RN05/RN19 resposta pelo mapa, pino único | `HardwareService::touch`, `map_regions.hardware_pin` (único) |
+| RN06/RN07/RN17 acerto, erro, feedback | `Domain/AnswerFeedback` (mensagem + áudio + LED) |
+| RN08 pontuação 10/20/30 + bônus | `Domain/ScoringPolicy` |
+| RN09 tentativas | `game_modes.max_attempts` (NULL = livre) |
+| RN11 progressão | `Domain/ProgressionPolicy` |
+| RN12/RN13 cronômetro e tempo esgotado | `MatchService::resolveExpiredQuestion` |
+| RN14 progresso salvo | `match_answers` a cada tentativa |
+| RN16 sem repetição imediata | `Domain/QuestionSelector` |
+| RN18 acessibilidade | `player_preferences`, voz, alto contraste, fonte, animações reduzidas, lista acessível |
+| RN20 falha de comunicação | heartbeat + `devices.last_seen_at`, `DEVICE_OFFLINE`; Mapa Digital como alternativa |
+| RN21 ranking só com partidas concluídas | `LeaderboardController`, `StatsService::ranking` |
+| RN22 conteúdo expansível | regiões hierárquicas, `region_curiosities`, atividades do professor |
+| Mapa Digital | `public/js/mapa-digital.js`, `play/*.blade.php`, `source = DIGITAL`, `Support/Audio` |
+
+## 10. Banco de dados
+
+Migrations em `database/migrations`; para o phpMyAdmin, `database/amerimapa_completo.sql`.
+
+| Tabela | Para quê |
+|---|---|
+| `players` | alunos, professores e administradores (papel, apelido, avatar, turma) |
+| `school_classes` | turmas, com `join_code` (código de 6 caracteres) |
+| `map_regions`, `region_curiosities` | América › País › Região do Brasil › Estado; ISO, sigla, capital, idioma, pino; curiosidades |
+| `categories`, `phases`, `questions` | conteúdo do jogo (dificuldade, região-resposta, faixa de áudio) |
+| `game_modes` | Treino, Competição, Curiosidades, Sala de Aula (tempo, tentativas, pontos) |
+| `activities`, `activity_question` | missões do professor |
+| `matches`, `match_answers` | partidas e cada tentativa (`source` = `MAP`, `SCREEN` ou `DIGITAL`) |
+| `achievements`, `player_achievements`, `explored_regions` | conquistas e lugares explorados |
+| `player_preferences` | acessibilidade |
+| `devices`, `game_events` | mapas físicos e eventos em tempo real |
+| `access_tokens` | tokens da API (só o hash) |
+| `sessions`, `cache`, `password_reset_tokens` | infraestrutura do Laravel |
+
+## 11. API `/api/v1`
+
+Lista completa em **`/docs/api`**. Respostas `{ data, meta }`; erros `{ error: { code, message, details } }`.
+
+```
+POST /auth/register | /auth/login | /auth/guest           → token Bearer
+POST /matches { modeId, phaseId | activityId, difficulty? } → partida
+POST /matches/{id}/next-question                           → pergunta (prompt, category, audioUrl, expiresAt)
+POST /matches/{id}/answers { regionId, source: "DIGITAL" }  → correct, feedback{led,message,audioUrl}, points, curiosity
+POST /matches/{id}/skip | /finish
+GET  /regions | /regions/{id}/info  ·  POST /regions/{id}/explore
+POST /hardware/heartbeat | /hardware/touches   (ESP32)  ·  POST /hardware/bind-match
+GET  /players/{id}/progress | /achievements | /summary  ·  GET /leaderboard
+```
+
+## 12. Estrutura de pastas
 
 ```
 app/
-  Domain/            regras puras: ScoringPolicy, ProgressionPolicy, QuestionSelector, AnswerFeedback, Actor
-  Services/          MatchService (motor do jogo), HardwareService, ProgressService, AchievementService, StatsService, TokenService, EventBus
-  Http/Controllers/Api/   API /api/v1 (contrato do Matheus)
-  Http/Controllers/Web/   telas (aluno, jogo, perfil) e Web/Teacher (painel do professor)
-  Http/Middleware/   AuthenticateApi, RequireStaff, AuthenticateDevice, EnsureRole, EnsurePlayerOrGuest
-  Console/Commands/SimulateMap.php   simulador do mapa (php artisan amerimapa:mapa)
-  Models/            Eloquent (GameMatch = tabela matches; "match" é palavra reservada no PHP)
-database/migrations, database/seeders (ContentSeeder = conteúdo, DemoSeeder = demonstração), database/amerimapa_completo.sql
-resources/views/     layouts, components, partials (mapa SVG das Américas), auth, student, teacher, pages
-public/css/amerimapa.css, public/js/amerimapa.js   front sem build (cliente da API, mapa, gráficos, voz)
-routes/api.php, routes/web.php
-tests/Unit, tests/Feature
+  Domain/                 regras puras: ScoringPolicy, ProgressionPolicy, QuestionSelector, AnswerFeedback, Actor
+  Services/               MatchService (motor do jogo), HardwareService, ProgressService, AchievementService, StatsService, TokenService, EventBus
+  Support/Audio.php       encontra os MP3 de public/audio (null = "áudio em processamento")
+  Http/Controllers/Api/   API /api/v1
+  Http/Controllers/Web/   telas: Auth, Page, Play (jogo, escolha do mapa, Mapa Digital), Profile, Student, Teacher/*
+  Http/Middleware/        AuthenticateApi, AuthenticateDevice, RequireStaff, EnsureRole, EnsurePlayerOrGuest, SecurityHeaders
+  Console/Commands/       VerifySystem (amerimapa:verificar), SimulateMap (amerimapa:mapa)
+  Models/                 Eloquent (GameMatch = tabela matches)
+config/amerimapa.php      chave do ESP32, timeout, código de professor, frases dos modos
+database/
+  migrations/  seeders/ (ContentSeeder = conteúdo, DemoSeeder = demonstração, data/banco_perguntas.php = banco oficial)
+  amerimapa_completo.sql
+resources/views/
+  layouts/  base · guest · student · teacher · stage (palco do Mapa Digital)
+  play/     choose (escolha do mapa) · digital · explore-digital · hub (central)
+  student/  teacher/  auth/  pages/  components/  partials/ (americas-map = mapa SVG, icons)
+public/
+  css/amerimapa.css   js/amerimapa.js (cliente da API, telas)   js/mapa-digital.js (Mapa Digital)
+  images/   audio/ (mp3/, curiosidades/)
+routes/web.php  routes/api.php
+hardware/amerimapa_esp32/ (firmware)  hardware/README.md
+tests/Unit  tests/Feature  tests/terminal/testar_api.sh
+docs/
 ```
 
-### Hardware
+## 13. Visual, imagens e áudios
 
-O firmware do ESP32 está em **`hardware/amerimapa_esp32/`** e as ligações, a tabela de pinos e os áudios do cartão microSD em **`hardware/README.md`**.
-São 6 placas MPR121 em dois barramentos I2C (5A–5D e 5E–5F) = 62 áreas: os 35 países (mesmos pinos da API original, 5A:00–5C:10) e os 27 estados (5C:11–5F:01).
-Tocar em um estado também responde às perguntas sobre a região dele, o Brasil e a América do Sul.
+- Mesma paleta (azul, verde, laranja, amarelo) e traço infantil: céu animado (nuvens e estrelas), transição entre páginas, navegação flutuante com bolha no item ativo e hover próprio, cartões tipo adesivo, confete, números que contam, ícones que pulam. Tudo desliga em **Perfil → Animações reduzidas**.
+- Imagens em `public/images/`: `Amerimapa.png`, `Amerimapa-icone.png`, `avatars/` (12), `imagem_mapa.png`, `imagem_fundo_cima_footer.png`. Para trocar, substitua mantendo o nome.
+- Áudios em `public/audio/`: `mp3/0001–0005.mp3` (retorno), `mp3/0100.mp3…` (perguntas), `curiosidades/<ISO>.mp3`. Basta copiar os arquivos; a lista com o texto de cada um está em `docs/AUDIOS_MAPA_DIGITAL.txt`.
+- O desenho do mapa (`partials/americas-map.blade.php`) vem dos contornos do projeto *mledoze/countries* (licença ODbL).
 
-### Imagens
+## 14. Testes
 
-Ficam em `public/images/`:
-- `Amerimapa.png` (logo, fundo transparente) e `Amerimapa-icone.png` (ícone da aba e do menu do professor);
-- `avatars/` — 12 avatares recortados de `avatares_icon.png` (`menina-1..3`, `menino-1..3`, `professora-1..3`, `professor-1..3`);
-- `imagem_mapa.png` — usada na missão, no "Vamos revisar?" e no modo Curiosidades;
-- `imagem_fundo_cima_footer.png` (e `.svg`) — montanhas e avião de papel no fim das páginas.
+```bash
+php artisan amerimapa:verificar --detalhes     # 63 conferências no próprio banco (desfeitas no final)
+php vendor/bin/phpunit                         # 27 testes / 937 verificações (SQLite em memória)
+bash tests/terminal/testar_api.sh http://127.0.0.1:8000   # 162 conferências via curl (Git Bash + jq)
+```
+Cobrem: conteúdo (35 países, 27 estados, regiões, pinos, banco oficial), todas as rotas por perfil, cadastro de aluno/professor,
+perfil, Treino, Competição, Curiosidades, progresso, conquistas, ESP32 (169 perguntas pelo pino certo) e **Mapa Digital**
+(62 áreas clicáveis, 169 perguntas respondíveis clicando, respostas DIGITAL, áudios, escolha do mapa). Saída real em `docs/RELATORIO_TESTES.txt`.
 
-As telas usam **somente** as imagens acima. As antigas ilustrações (`ilustracoes/`) foram removidas e substituídas por uma
-cena animada feita em código (`resources/views/components/map-scene.blade.php`: mapa + bússola + toque pulsando + avatares).
+## 15. Segurança
 
-### Visual e animações
+- Senhas com bcrypt; tokens da API guardados só como hash SHA-256, com validade (`API_TOKEN_TTL_DAYS`).
+- Perfis separados (`role:staff` na web, `api.staff` na API); aluno só vê os próprios dados.
+- Cadastro de professor só com `TEACHER_SIGNUP_CODE` (comparação em tempo constante).
+- CSRF, sessão regenerada no login, limites de tentativas separados (login, cadastro, esqueci a senha).
+- CSP sem scripts inline, X-Frame-Options, nosniff, Referrer-Policy.
+- ESP32 autenticado por `X-Device-Key`; pinos desconhecidos e mapas offline nunca viram resposta.
+- A resposta das perguntas só aparece para professores; no Mapa Digital o nome do lugar fica oculto na Competição.
+- `Support/Audio` só serve arquivos de dentro de `public/audio` (bloqueia `..`).
 
-Mesma paleta (azul, verde, laranja, amarelo) e traço infantil, com: céu animado no fundo (nuvens, avião de papel e estrelas),
-transição suave entre páginas (View Transitions), navegação inferior flutuante com "bolha" que desliza até o item ativo,
-cartões tipo adesivo/fita, ondas do mar no mapa, ondulação no toque, confete no acerto e no fim da partida, números que contam
-até o valor, ícones que pulam. Tudo é desligado em **Perfil → Animações reduzidas** (ou se o sistema pedir menos movimento).
-Para trocar qualquer imagem, substitua o arquivo **mantendo o mesmo nome**.
+## 16. Produção
 
-O desenho do mapa (`resources/views/partials/americas-map.blade.php`) foi gerado a partir dos contornos do projeto *mledoze/countries* (licença ODbL).
-
-## 8. Segurança
-
-- Senhas com bcrypt; tokens da API guardados só como hash SHA-256 e com validade (`API_TOKEN_TTL_DAYS`).
-- Perfis separados: rotas do professor exigem `role:staff` (web) e `api.staff` (API); aluno só vê os próprios dados e as atividades da própria turma.
-- Proteção CSRF em todos os formulários, sessão regenerada no login, limite de tentativas no login, cadastro e "esqueci a senha".
-- Cabeçalhos de segurança (CSP sem scripts inline, X-Frame-Options, nosniff, Referrer-Policy).
-- ESP32 autenticado por `X-Device-Key` (comparação em tempo constante); pinos desconhecidos e mapas offline nunca viram resposta (RN05, RN20).
-- Perguntas com a resposta só aparecem para professores; o aluno recebe apenas o enunciado.
-
-## 9. Produção
-
-- Troque `DEVICE_API_KEY`, `SEED_ADMIN_PASSWORD` e use `APP_ENV=production`, `APP_DEBUG=false`.
-- Use Nginx/Apache + PHP-FPM (o polling do mapa precisa de mais de um worker).
+- Troque `DEVICE_API_KEY`, `TEACHER_SIGNUP_CODE` e `SEED_ADMIN_PASSWORD`; use `APP_ENV=production` e `APP_DEBUG=false`.
+- Nginx/Apache + PHP-FPM (o polling do mapa precisa de mais de um worker).
 - `php artisan migrate --force && php artisan db:seed --class=ContentSeeder --force` (sem dados de demonstração).
 - `php artisan config:cache && php artisan route:cache && php artisan view:cache`.
+
+## 17. Documentos do projeto
+
+| Arquivo | Conteúdo |
+|---|---|
+| `docs/AmeriMapa_Documentacao_Tecnica.docx` | documentação técnica completa (Word) |
+| `docs/MAPA_DIGITAL.txt` | instalação e funcionamento do Mapa Digital |
+| `docs/AUDIOS_MAPA_DIGITAL.txt` | nome e texto de cada MP3 |
+| `docs/FLUXO_ALUNO.txt` / `docs/FLUXO_PROFESSOR.txt` | tudo o que cada perfil acessa e faz |
+| `docs/RELATORIO_TESTES.txt` | saída real dos testes |
+| `docs/AMERIMAPA-Frases.docx` | banco oficial de perguntas, respostas, curiosidades e frases |
+| `hardware/README.md` | ligações, pinos e áudios do mapa físico |
