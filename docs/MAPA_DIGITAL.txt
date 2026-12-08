@@ -1,0 +1,177 @@
+=====================================================================
+  AMERIMAPA — MAPA DIGITAL
+  Como instalar, como funciona e como cada parte conversa com a API
+=====================================================================
+
+POR QUE EXISTE
+  O mapa físico (madeira + ESP32 + MPR121 + DFPlayer) não ficou pronto a
+  tempo. O Mapa Digital faz TUDO o que o físico faria, na tela, usando a
+  MESMA API: mesmas perguntas, mesmas regras, mesmos pontos, mesmo LED,
+  mesmos áudios (quando existirem). Quando o mapa físico ficar pronto, os
+  dois convivem: antes de cada jogo o sistema pergunta qual usar.
+
+
+---------------------------------------------------------------------
+1. COMO COLOCAR NO SEU PROJETO (Windows)
+---------------------------------------------------------------------
+  1. Copie as pastas do zip por cima do projeto (app, database, public,
+     resources, routes, tests, docs).
+  2. No terminal, dentro da pasta do projeto:
+        composer install
+        php artisan migrate          (só 1 migração nova: respostas DIGITAL)
+     — ou, se preferir o banco do zero: php artisan migrate:fresh --seed
+       / reimportar database/amerimapa_completo.sql no phpMyAdmin.
+  3. php artisan optimize:clear
+  4. php artisan amerimapa:verificar   → deve terminar em "63/63"
+  5. php artisan serve  e abra http://127.0.0.1:8000  (Ctrl+F5 uma vez).
+
+  Arquivos novos/alterados do mapa digital:
+    public/js/mapa-digital.js                 todo o jogo no mapa da tela
+    public/css/amerimapa.css                  bloco "v6 — MAPA DIGITAL"
+    resources/views/layouts/stage.blade.php   palco de tela cheia
+    resources/views/play/choose.blade.php     "Em qual mapa você vai jogar?"
+    resources/views/play/digital.blade.php    partida no mapa digital
+    resources/views/play/explore-digital.blade.php  Curiosidades digital
+    resources/views/play/hub.blade.php        central /mapa-digital
+    app/Support/Audio.php                     acha os MP3 em public/audio
+    app/Http/Controllers/Web/PlayController.php   escolha do mapa + central
+    database/migrations/2026_12_08_000001_add_digital_source_to_match_answers.php
+    public/audio/ (mp3/, curiosidades/, LEIA-ME.txt)
+    docs/AUDIOS_MAPA_DIGITAL.txt              lista dos áudios a gravar
+
+
+---------------------------------------------------------------------
+2. ONDE O USUÁRIO ENTRA
+---------------------------------------------------------------------
+  • Aluno: cartão azul "Mapa Digital" no Início e em Atividade
+    → /mapa-digital (central: modo, dificuldade, fase, missões).
+  • Professor: item "Mapa digital" no menu lateral → mesma central, com
+    o Modo Sala de Aula.
+  • QUALQUER botão que começa um jogo (Treinar, Competir, Começar missão,
+    Jogar de novo, Revisar, Iniciar aula, Curiosidades) abre antes a tela
+    "Em qual mapa você vai jogar?":
+        [Mapa Digital — sempre disponível]   [Mapa Físico — conectado/desconectado]
+    - O status do físico vem do último batimento do ESP32.
+    - A última escolha fica destacada ("Sua última escolha").
+    - Dentro do jogo há o botão "Usar mapa físico" para trocar.
+    - Por URL: /jogar?...&mapa=digital  ou  &mapa=fisico
+               /curiosidades?mapa=digital
+
+
+---------------------------------------------------------------------
+3. A TELA DO JOGO (HUD) — Treino, Competição e Sala de Aula
+---------------------------------------------------------------------
+  TOPO      logo · modo · fase/atividade · ? ajuda · som · tela cheia ·
+            Usar mapa físico · Sair
+  HUD       Pergunta x de y + bolinhas (verde acertou, vermelho errou,
+            amarelo agora) · Pontos · Sequência (pega fogo a partir de 3) ·
+            Tentativas (corações) · Cronômetro em anel (fica vermelho e
+            treme nos 5 s finais, com "tique") · Vez da equipe (se houver)
+  MAPA      • abas de camada: Américas · Norte · Central · Caribe · Sul ·
+              Brasil (a camada escolhida aproxima e apaga o resto)
+            • zoom: rodinha do mouse, pinça com 2 dedos, duplo clique,
+              botões + / − e "ver a missão"
+            • arrastar move o mapa
+            • passar o mouse destaca a área (no Treino mostra o nome)
+            • ilhas pequenas do Caribe têm um círculo de toque
+            • no mapa inteiro, tocar num estado = Brasil; na camada
+              Brasil (ou com zoom) cada estado é uma resposta
+            • Legenda do mapa (cores do jogo + cores das regiões)
+            • "Mapa digital" com LED virtual e ondinhas de som
+  PAINEL    • LEGENDA DA PERGUNTA: categoria, dificuldade e o texto da
+              pergunta (aparece digitando)
+            • botão OUVIR ÁUDIO (tecla A) — ver item 5
+            • Sua escolha + Responder (Enter) / Limpar (Esc)
+            • Retorno: mensagem oficial, onde tocou, resposta certa
+              (piscando no mapa), pontos com bônus de velocidade e de
+              sequência, "Você sabia?" com a curiosidade + Ouvir curiosidade
+            • Próxima pergunta (tecla N) — na Competição e na Sala de Aula
+              avança sozinho em 5 s (barrinha), no Treino espera você ler
+            • Pular pergunta · Encerrar partida / Concluir treino
+            • Ajustes do mapa (salvos no navegador):
+                - Confirmar antes de responder (desligado = tocou,
+                  respondeu, igual ao mapa físico)
+                - Mostrar nomes ao passar o mouse (só Treino)
+                - Colorir as regiões (só Treino)
+                - Tocar o áudio da pergunta sozinho
+                - Sons e LED do mapa
+            • Responder pela lista (acessível: leitor de tela/teclado)
+  ABERTURA  título e frase oficial do modo, regras (tempo, tentativas,
+            pontos), "Jogar em equipes" e "Começar!". Modos com tempo
+            têm contagem 3-2-1-Já!
+  AJUDA     "Como jogar no Mapa Digital" abre na 1ª vez e no botão ?/H.
+  ATALHOS   Enter responder · Esc limpar · A áudio · N próxima ·
+            + − zoom · 0 missão · setas movem · H ajuda
+
+  O QUE ACONTECE EM CADA TOQUE (igual ao ESP32):
+    tocar → POST /api/v1/matches/{id}/answers {regionId, source:"DIGITAL"}
+    a API devolve feedback.led:
+      GREEN  acertou   → LED verde, som de acerto, confete, curiosidade
+      YELLOW errou mas ainda tem tentativa → LED amarelo, "tente de novo"
+      RED    errou a última tentativa / tempo acabou → LED vermelho e a
+             resposta certa pisca no mapa (o mapa aproxima dela)
+    Regra dos "ancestrais": tocar um país dentro da região pedida conta
+    como acerto (ex.: "Encontre a América do Sul" → tocar no Peru).
+
+  ONDE NÃO "ENTREGA" A RESPOSTA: na Competição e na Sala de Aula o nome
+  da área não aparece ao passar o mouse nem em "Sua escolha" (só
+  "Área escolhida"), e as cores por região ficam desligadas — assim como
+  no mapa tátil, a criança precisa saber onde fica.
+
+
+---------------------------------------------------------------------
+4. VÁRIOS JOGADORES (equipes na mesma tela)
+---------------------------------------------------------------------
+  Na abertura, ligue "Jogar em equipes" (já vem ligado no Modo Sala de
+  Aula). Escolha 2 a 4 equipes e os nomes. A cada pergunta é a vez de
+  uma equipe ("É a vez da Equipe Azul" no HUD). Placar das equipes no
+  painel; ao final aparece o pódio (ou empate) antes do resultado.
+  Os pontos oficiais da partida continuam salvos na API normalmente.
+
+
+---------------------------------------------------------------------
+5. ÁUDIO — "Ouvir áudio" e o aviso de processamento
+---------------------------------------------------------------------
+  A API devolve, em cada pergunta, audioUrl:
+    • se existir public/audio/mp3/0100.mp3 (o audio_path da pergunta),
+      audioUrl é o link e o botão toca o arquivo;
+    • se NÃO existir, audioUrl = null e a tela mostra:
+      "Áudio ainda em processamento, leia a legenda para resolver a pergunta."
+  O mesmo vale para:
+    • os sons de retorno  public/audio/mp3/0001.mp3 ... 0005.mp3
+      (sem eles, o navegador toca sons sintetizados);
+    • as curiosidades      public/audio/curiosidades/BR-BA.mp3 (código iso).
+  É só copiar os MP3 para essas pastas — não precisa mexer no código nem
+  reiniciar. A lista completa com o texto a gravar de cada arquivo está em
+  docs/AUDIOS_MAPA_DIGITAL.txt. Se o aluno ligou "Instruções por áudio" no
+  Perfil, enquanto o MP3 não existe o navegador lê a pergunta em voz.
+
+
+---------------------------------------------------------------------
+6. CURIOSIDADES NO MAPA DIGITAL  (/curiosidades?mapa=digital)
+---------------------------------------------------------------------
+  • HUD: lugares explorados (x/62) e barras por América do Norte,
+    Central, Sul e Estados do Brasil.
+  • Toque em qualquer país/estado → ficha: tipo, nome, sigla, caminho
+    (América do Sul › Brasil › Região Nordeste), capital, idioma,
+    "Legenda da curiosidade" (texto oficial) + Ouvir curiosidade
+    (ou o aviso de áudio em processamento) + Ver no mapa.
+  • Encontrar no mapa (busca com sugestões, aceita sigla: "BA"),
+    "Me surpreenda!" e "Próximo não explorado".
+  • Lugares explorados ficam dourados; cada descoberta chama
+    POST /regions/{id}/explore e conta para as conquistas Curioso,
+    Desbravador e Brasileirinho.
+
+
+---------------------------------------------------------------------
+7. TESTES QUE PROVAM QUE FUNCIONA
+---------------------------------------------------------------------
+  php artisan amerimapa:verificar     seção "Mapa digital (web)":
+     62 áreas clicáveis no SVG, as 169 perguntas respondíveis clicando,
+     competição inteira com source DIGITAL, LED verde/amarelo, audioUrl.
+  php vendor/bin/phpunit              tests/Feature/DigitalMapTest.php
+     escolha digital/físico em todo início, telas digital e físico,
+     central do aluno/professor/visitante, respostas DIGITAL e áudios.
+  bash tests/terminal/testar_api.sh   seção "5b. Mapa digital (web)".
+  Além disso uma Competição completa (Fase 5) e uma Sala de Aula com
+  equipes foram jogadas clicando no mapa num Chrome real: 10/10 acertos.

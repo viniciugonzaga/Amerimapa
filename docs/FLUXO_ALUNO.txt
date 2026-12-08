@@ -124,7 +124,31 @@ LEGENDA
 
 
 ---------------------------------------------------------------------
-4. JOGAR  [TELA] /jogar
+3.4 MAPA DIGITAL  [TELA] /mapa-digital   (detalhes: docs/MAPA_DIGITAL.txt)
+---------------------------------------------------------------------
+  • Cartão azul "Mapa Digital" no Início e em Atividade.
+  • Central: escolhe modo (Treino/Competição), dificuldade e fase, ou uma
+    missão, e entra direto no mapa da tela; atalho para Curiosidades.
+  • ANTES DE QUALQUER JOGO aparece "Em qual mapa você vai jogar?":
+      Mapa Digital (sempre disponível) ou Mapa Físico (mostra se o ESP32
+      está conectado). A última escolha fica destacada.
+  • No mapa digital o aluno:
+      - lê a LEGENDA DA PERGUNTA e toca em "Ouvir áudio" (se o MP3 ainda
+        não existir: "Áudio ainda em processamento, leia a legenda para
+        resolver a pergunta.");
+      - move o mapa (arrastar), dá zoom (rodinha, dedos, + −) e troca a
+        camada (Américas, Norte, Central, Caribe, Sul, Brasil);
+      - toca no país/estado e aperta Responder (ou responde no toque,
+        como no mapa físico, se desligar "Confirmar antes de responder");
+      - vê o LED virtual: verde acertou, amarelo tente de novo, vermelho
+        fechou — e a resposta certa piscando no mapa;
+      - pode jogar EM EQUIPES com colegas na mesma tela (placar e pódio).
+  ⚙ Mesmas regras, pontos e conquistas: a resposta vai para a API com
+    origem DIGITAL e aparece no resultado com a etiqueta "mapa digital".
+
+
+---------------------------------------------------------------------
+4. JOGAR  [TELA] /jogar   (mapa físico; o digital está no item 3.4)
 ---------------------------------------------------------------------
   • Cabeçalho com o modo, nº da pergunta, pontos e tempo (Competição).
   • "Repetir instrução" (lê a pergunta em voz alta).
@@ -151,8 +175,12 @@ LEGENDA
 
 
 ---------------------------------------------------------------------
-6. CURIOSIDADES  [TELA] /curiosidades
+6. CURIOSIDADES  [TELA] /curiosidades  (pergunta: digital ou físico)
 ---------------------------------------------------------------------
+  No mapa digital: busca "Encontrar no mapa", "Me surpreenda!",
+  "Próximo não explorado", barras de explorados por parte da América,
+  ficha com "Legenda da curiosidade" e "Ouvir curiosidade".
+
   O que é: explorar livremente sem perguntas e sem pontuação.
   O que o aluno faz:
     1. Toca qualquer país ou estado no mapa tátil ou na tela.

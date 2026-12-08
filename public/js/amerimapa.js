@@ -100,20 +100,24 @@
     const step = (t) => { const p = Math.min(1, (t - start) / dur); el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3)))) + (el.dataset.suffix || ''); if (p < 1) requestAnimationFrame(step); };
     requestAnimationFrame(step);
   }
+  // Navegação inferior: a "gota" azul fica sempre na aba ativa (o hover tem o seu próprio realce)
   function navBlob() {
     const nav = $('.bottomnav .container');
     const active = nav && $('a.active', nav);
-    if (!active) return;
+    if (!nav || !active) return;
     let blob = $('.nav-blob', nav);
-    if (!blob) { blob = document.createElement('span'); blob.className = 'nav-blob'; nav.prepend(blob); }
-    const place = (a) => { blob.style.left = a.offsetLeft + 6 + 'px'; blob.style.width = a.offsetWidth - 12 + 'px'; };
+    if (!blob) { blob = document.createElement('span'); blob.className = 'nav-blob'; blob.setAttribute('aria-hidden', 'true'); nav.prepend(blob); }
+    const place = (a) => { if (!a) return; blob.style.left = a.offsetLeft + 6 + 'px'; blob.style.width = a.offsetWidth - 12 + 'px'; };
+    blob.style.transition = 'none';
     place(active);
+    requestAnimationFrame(() => { blob.style.transition = ''; nav.classList.add('nav-ready'); });
     $$('a', nav).forEach((a) => {
-      a.addEventListener('mouseenter', () => place(a));
-      a.addEventListener('focus', () => place(a));
-      a.addEventListener('click', () => { $$('a', nav).forEach((x) => x.classList.remove('active')); a.classList.add('active'); place(a); });
+      a.addEventListener('click', () => {
+        $$('a', nav).forEach((x) => { x.classList.remove('active', 'pop'); x.removeAttribute('aria-current'); });
+        a.classList.add('active', 'pop');
+        place(a);
+      });
     });
-    nav.addEventListener('mouseleave', () => place($('a.active', nav)));
     window.addEventListener('resize', () => place($('a.active', nav)));
   }
   document.addEventListener('click', (e) => {
@@ -144,6 +148,13 @@
     if (shower) { e.preventDefault(); $(shower.dataset.show)?.classList.toggle('hidden'); }
   });
   document.addEventListener('change', (e) => { if (e.target.matches('[data-autosubmit]')) e.target.form.submit(); });
+  // Central do Mapa Digital: clicar no cartão do modo já marca o modo no formulário
+  document.addEventListener('click', (e) => {
+    const card = e.target.closest('[data-pick-mode]');
+    if (!card) return;
+    const radio = document.querySelector(`input[name="modo"][value="${card.dataset.pickMode}"]`);
+    if (radio) radio.checked = true;
+  });
   document.addEventListener('click', (e) => {
     const link = e.target.closest('[data-phase-link]');
     if (!link) return;
@@ -689,5 +700,5 @@
     navBlob();
   });
 
-  window.AmeriMapa = { api, get, post, toast, speak, regions, AmericasMap, DeviceLink };
+  window.AmeriMapa = { api, get, post, toast, speak, regions, AmericasMap, DeviceLink, confetti, celebrate, esc, calm, countUp, setAudio: (on) => { audioOn = on; } };
 })();

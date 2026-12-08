@@ -17,8 +17,15 @@ final class AnswerFeedback
         'SKIPPED' => 'mp3/0005.mp3',
     ];
 
-    /** @return array{message:string,audioPath:string,led:string} */
+    /** @return array{message:string,audioPath:string,audioUrl:?string,led:string} */
     public static function build(string $result, bool $questionClosed, string $correctRegionName): array
+    {
+        $feedback = self::message($result, $questionClosed, $correctRegionName);
+
+        return $feedback + ['audioUrl' => \App\Support\Audio::url($feedback['audioPath'])];
+    }
+
+    private static function message(string $result, bool $questionClosed, string $correctRegionName): array
     {
         return match ($result) {
             'CORRECT' => ['message' => 'Muito bem! Você acertou!', 'audioPath' => self::AUDIO['CORRECT'], 'led' => 'GREEN'],

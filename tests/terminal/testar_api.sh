@@ -92,7 +92,7 @@ title "4. Treino (sem tempo, tentativas livres, sem pontos)"
 req 201 POST /matches '{"modeId":1,"phaseId":1}' "$S" "iniciar treino fase 1"; M=$(j .data.id)
 req 200 POST "/matches/$M/next-question" "" "$S"; Q=$(j .data.question.id); check "sem cronômetro" "$(j .data.question.timeLimitSeconds)" "null"
 curl -s "$BASE/questions/$Q" -H "Authorization: Bearer $T" > /tmp/am_q; ANS=$(jq -r .data.answerRegionId /tmp/am_q)
-WRONG=$(curl -s "$BASE/regions?type=COUNTRY" | jq -r ".data[]|select(.id!=$ANS)|.id" | head -1)
+WRONG=$(curl -s "$BASE/regions?type=COUNTRY" | jq -r ".data[]|select(.id!=$ANS and .parentId!=$ANS)|.id" | head -1)
 req 200 POST "/matches/$M/answers" "{\"regionId\":$WRONG}" "$S" "resposta errada"; check "acertou?" "$(j .data.correct)" "false"
 check "LED" "$(j .data.feedback.led)" "YELLOW"
 req 200 POST "/matches/$M/answers" "{\"regionId\":$ANS}" "$S" "resposta certa"; check "acertou?" "$(j .data.correct)" "true"
@@ -110,7 +110,7 @@ while :; do
   [ "$(j .data.finished)" = "true" ] && break
   [ "$N" = "0" ] && check "cronômetro" "$(j .data.question.timeLimitSeconds)" "30"
   Q=$(j .data.question.id); ANS=$(curl -s "$BASE/questions/$Q" -H "Authorization: Bearer $T" | jq -r .data.answerRegionId)
-  req 200 POST "/matches/$M/answers" "{\"regionId\":$ANS}" "$S" >/dev/null
+  req 200 POST "/matches/$M/answers" "{\"regionId\":$ANS,\"source\":\"DIGITAL\"}" "$S" >/dev/null
   N=$((N+1))
   [ "$(j .data.match.status)" != "IN_PROGRESS" ] && break
 done
@@ -119,8 +119,18 @@ check "acertos" "$(j .data.correctCount)" "$N"; echo "      pontos: $(j .data.to
 req 422 POST /matches '{"modeId":2,"phaseId":6}' "$NEW" "fase bloqueada para aluno novo"
 req 422 POST /matches '{"modeId":3,"phaseId":1}' "$S" "Curiosidades não abre partida"
 
+title "5b. Mapa digital (web)"
+req 201 POST "/matches" '{"modeId":1,"phaseId":1}' "$S" "treino no mapa digital"; M=$(j .data.id)
+req 200 POST "/matches/$M/next-question" "" "$S" "pergunta com legenda e áudio"; check "tem audioUrl" "$(j '.data.question|has("audioUrl")')" "true"
+check "categoria na legenda" "$( [ -n "$(j .data.question.category)" ] && echo sim)" "sim"
+Q=$(j .data.question.id); ANS=$(curl -s "$BASE/questions/$Q" -H "Authorization: Bearer $T" | jq -r .data.answerRegionId)
+req 200 POST "/matches/$M/answers" "{\"regionId\":$ANS,\"source\":\"DIGITAL\"}" "$S" "clique certo no mapa digital"; check "LED virtual" "$(j .data.feedback.led)" "GREEN"
+check "feedback com audioUrl" "$(j '.data.feedback|has("audioUrl")')" "true"
+req 400 POST "/matches/$M/answers" "{\"regionId\":$ANS,\"source\":\"QUALQUER\"}" "$S" "origem inválida recusada"
+req 200 POST "/matches/$M/finish" '{"status":"COMPLETED"}' "$S"
+
 title "6. Curiosidades"
-req 200 POST "/regions/$BAHIA/explore" "" "$S" "explorar a Bahia"; check "curiosidade oficial" "$( [ -n "$(j '.data.region.curiosities[0]')" ] && echo sim)" "sim"
+req 200 POST "/regions/$BAHIA/explore" "" "$S" "explorar a Bahia"; check "ficha com audioUrl" "$(j '.data.region|has("audioUrl")')" "true"; check "curiosidade oficial" "$( [ -n "$(j '.data.region.curiosities[0]')" ] && echo sim)" "sim"
 
 title "7. Progresso e conquistas do aluno"
 req 200 GET "/players/$SID/progress" "" "$S"

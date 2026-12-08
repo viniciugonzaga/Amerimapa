@@ -68,6 +68,7 @@ class VerifySystem extends Command
             // o professor pode abrir qualquer fase (os estados ficam na fase 4)
             $this->hardware($teacher);
             $this->everyQuestionByTouch($teacher);
+            $this->digitalMap($teacher);
             $this->progressAndAchievements($student);
             $this->teacher();
         } catch (Throwable $e) {
@@ -420,6 +421,40 @@ class VerifySystem extends Command
         $this->check('Conquistas desbloqueadas pelo que foi jogado', $unlocked->contains('Curioso') && $unlocked->contains('Brasileirinho') && $unlocked->contains('Desbravador'), $unlocked->implode(', '));
         $summary = app(StatsService::class)->studentSummary($student);
         $this->check('Resumo do aluno (pontos, acertos, evolução)', $summary['points'] > 0 && count($summary['evolution']['values']) === 7, "{$summary['points']} pts, {$summary['accuracy']}% acertos");
+    }
+
+    /** Mapa Digital: todo lugar do jogo existe no SVG e toda pergunta é respondível clicando na tela. */
+    private function digitalMap(User $teacher): void
+    {
+        $this->section('Mapa digital (web)');
+        $svg = file_get_contents(resource_path('views/partials/americas-map.blade.php'));
+        preg_match_all('/class="map-(?:country|state)" data-iso="([A-Z-]+)"/', $svg, $m);
+        $clickable = array_unique($m[1]);
+        $areas = MapRegion::query()->whereIn('type', ['COUNTRY', 'STATE'])->get();
+        $missing = $areas->reject(fn ($r) => in_array($r->iso_code, $clickable, true))->pluck('name')->all();
+        $this->check('Os 35 países e 27 estados existem e são clicáveis no mapa digital', $missing === [] && $areas->count() === 62, $missing ? 'faltam: '.implode(', ', $missing) : count($clickable).' áreas no SVG');
+
+        // a resposta de cada pergunta é a própria área clicável ou contém uma (regiões)
+        $isoById = MapRegion::query()->pluck('iso_code', 'id');
+        $unreachable = [];
+        foreach (Question::query()->where('is_active', true)->with('answerRegion')->get() as $q) {
+            $ok = collect($q->answerRegion->subtreeIds())->contains(fn ($id) => in_array($isoById[$id] ?? null, $clickable, true));
+            if (! $ok) {
+                $unreachable[] = $q->prompt;
+            }
+        }
+        $this->check('Toda pergunta ativa pode ser respondida clicando no mapa digital', $unreachable === [], $unreachable ? implode(' | ', array_slice($unreachable, 0, 3)) : Question::query()->where('is_active', true)->count().' perguntas');
+
+        // uma partida inteira respondida pela tela, com source DIGITAL
+        $matches = app(MatchService::class);
+        $actor = Actor::player($teacher);
+        $m = $matches->start($actor, ['modeId' => GameMode::byCode('CHALLENGE')->id, 'phaseId' => Phase::query()->where('number', 3)->value('id')]);
+        $out = $this->play($m, $actor, false, 'DIGITAL');
+        $leds = collect($out)->pluck('feedback.led')->unique()->sort()->values()->all();
+        $this->check('Competição jogada no mapa digital: erro = LED amarelo, acerto = LED verde', $leds === ['GREEN', 'YELLOW'] || $leds === ['GREEN', 'RED', 'YELLOW'], implode(', ', $leds));
+        $this->check('Respostas gravadas como DIGITAL', DB::table('match_answers')->where('match_id', $m['id'])->where('source', 'DIGITAL')->count() === count($out));
+        $first = $matches->nextQuestion($actor, $matches->start($actor, ['modeId' => GameMode::byCode('TRAINING')->id, 'phaseId' => Phase::query()->where('number', 1)->value('id')])['id']);
+        $this->check('Pergunta traz legenda, categoria e audioUrl (null = "áudio em processamento")', array_key_exists('audioUrl', $first['question']) && ! empty($first['question']['prompt']) && ! empty($first['question']['category']));
     }
 
     private function teacher(): void

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Web;
 use App\Domain\Actor;
 use App\Http\Controllers\Controller;
 use App\Models\Activity;
+use App\Models\Device;
 use App\Models\GameMatch;
 use App\Models\GameMode;
 use App\Models\MapRegion;
@@ -90,7 +91,7 @@ class PlayController extends Controller
         $focusIsos = $focusId ? MapRegion::query()->whereIn('id', MapRegion::query()->find($focusId)?->subtreeIds() ?? [])->whereNotNull('iso_code')->pluck('iso_code')->all() : [];
         $difficulty = in_array($request->query('dificuldade'), ['EASY', 'MEDIUM', 'HARD'], true) ? $request->query('dificuldade') : null;
 
-        return view('student.play', [
+        $data = [
             'activity' => $activity ?? $match?->activity,
             'match' => $match,
             'mode' => $match?->mode ?? $mode ?? $activity?->mode,
@@ -98,16 +99,79 @@ class PlayController extends Controller
             'focusIsos' => $focusIsos,
             'difficulty' => $match?->difficulty ?? $difficulty,
             'defaultDevice' => config('amerimapa.default_device_id'),
+        ];
+
+        // Antes de começar: mapa digital (na tela) ou mapa físico (ESP32)?
+        $map = $this->mapChoice($request);
+        if (! $map) {
+            return $this->chooseMap($request, $data['mode']?->name ? 'Modo '.$data['mode']->name : 'Jogo', $data['activity']?->title ?? ($data['phase'] ? 'Fase '.$data['phase']->number.' — '.$data['phase']->title : null), $data['mode']?->code);
+        }
+
+        return view($map === 'digital' ? 'play.digital' : 'student.play', $data);
+    }
+
+    /** mapa=digital|fisico na URL; guarda a última escolha para destacá-la na próxima vez. */
+    private function mapChoice(Request $request): ?string
+    {
+        $map = $request->query('mapa');
+        if (! in_array($map, ['digital', 'fisico'], true)) {
+            return null;
+        }
+        $request->session()->put('map_choice', $map);
+
+        return $map;
+    }
+
+    private function chooseMap(Request $request, string $title, ?string $subtitle, ?string $modeCode)
+    {
+        $devices = Device::query()->get();
+        $online = $devices->first(fn (Device $d) => $d->isOnline());
+
+        return view('play.choose', [
+            'title' => $title,
+            'subtitle' => $subtitle,
+            'modeCode' => $modeCode,
+            'digitalUrl' => $request->fullUrlWithQuery(['mapa' => 'digital']),
+            'physicalUrl' => $request->fullUrlWithQuery(['mapa' => 'fisico']),
+            'device' => $online ?? $devices->first(),
+            'deviceOnline' => (bool) $online,
+            'last' => $request->session()->get('map_choice', 'digital'),
+            'backUrl' => url()->previous() !== $request->fullUrl() ? url()->previous() : route('activities'),
+        ]);
+    }
+
+    /** Central do Mapa Digital: escolhe modo, fase e dificuldade e já entra no mapa da tela. */
+    public function digitalHub(Request $request)
+    {
+        $actor = $this->actor($request);
+        $modes = GameMode::query()->get()->keyBy('code');
+
+        return view('play.hub', [
+            'modes' => $modes,
+            'phases' => $this->progress->availablePhases($actor),
+            'activities' => $this->stats->activitiesFor($request->user(), $actor),
+            'counts' => \App\Models\Question::query()->where('is_active', true)->groupBy('phase_id', 'difficulty')
+                ->selectRaw('phase_id, difficulty, COUNT(*) as c')->get()->groupBy('phase_id'),
+            'totals' => [
+                'countries' => MapRegion::query()->where('type', 'COUNTRY')->count(),
+                'states' => MapRegion::query()->where('type', 'STATE')->count(),
+                'questions' => \App\Models\Question::query()->where('is_active', true)->count(),
+            ],
         ]);
     }
 
     public function explore(Request $request, AchievementService $achievements)
     {
+        $map = $this->mapChoice($request);
+        if (! $map) {
+            return $this->chooseMap($request, 'Modo Curiosidades', 'Toque nos países e estados para descobrir curiosidades', GameMode::EXPLORATION);
+        }
+
         $explored = $request->user()
             ? MapRegion::query()->whereIn('id', $request->user()->exploredRegions()->pluck('map_regions.id'))->whereNotNull('iso_code')->pluck('iso_code')->all()
             : [];
 
-        return view('student.explore', [
+        return view($map === 'digital' ? 'play.explore-digital' : 'student.explore', [
             'explored' => $explored,
             'countriesTotal' => MapRegion::query()->where('type', 'COUNTRY')->count(),
             'statesTotal' => MapRegion::query()->where('type', 'STATE')->count(),

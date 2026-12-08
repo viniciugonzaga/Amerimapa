@@ -9,7 +9,7 @@
 
 <section class="card" id="sala-de-aula" style="margin-bottom:18px">
   <div class="row wrap between">
-    <div><h3 style="margin:0"><x-icon name="users" /> Modo Sala de Aula</h3><p class="small muted" style="margin:0">Projete a tela, conecte o mapa e conduza a turma: {{ $classroom?->time_limit_seconds }} s por pergunta, uma tentativa.</p></div>
+    <div><h3 style="margin:0"><x-icon name="users" /> Modo Sala de Aula</h3><p class="small muted" style="margin:0">Projete a tela e conduza a turma no <b>mapa digital</b> (com equipes) ou no mapa físico: {{ $classroom?->time_limit_seconds }} s por pergunta, uma tentativa.</p></div>
     <form method="GET" action="{{ route('play') }}" class="row">
       <input type="hidden" name="modo" value="{{ $classroom?->id }}">
       <select class="input" name="atividade" required aria-label="Atividade">@foreach ($activities->where('is_active', true) as $a)<option value="{{ $a->id }}">{{ $a->title }}</option>@endforeach</select>

@@ -15,6 +15,12 @@
     <x-map-scene class="art" size="sm" />
   </section>
 
+  <a class="dm-entry" style="margin:16px 0" href="{{ route('digital') }}">
+  <span class="ent-ico"><x-icon name="monitor" /></span>
+  <div><h3>Mapa Digital</h3><p>Jogue Treino, Competição e Curiosidades no mapa da tela: clique, dê zoom e ouça as perguntas.</p></div>
+  <span class="ent-go">Abrir mapa <x-icon name="arrow-right" /></span>
+</a>
+
   <div class="grid g-main">
     @php($m = $s['nextMission'])
     <section class="card soft-yellow taped">

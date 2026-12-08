@@ -53,7 +53,7 @@ class MatchController extends ApiController
     {
         $data = $request->validate([
             'regionId' => 'required|integer|min:1',
-            'source' => ['sometimes', Rule::in(['MAP', 'SCREEN'])],
+            'source' => ['sometimes', Rule::in(['MAP', 'SCREEN', 'DIGITAL'])],
         ]);
 
         return $this->ok($this->matches->answer($this->actor($request), $id, (int) $data['regionId'], $data['source'] ?? 'SCREEN'));

@@ -318,6 +318,7 @@ class MatchService
             'correctRegion' => $correctRegion ? $correctRegion->toRef() + ['isoCode' => $correctRegion->iso_code] : null,
             // Treino e Curiosidades ensinam: mostra uma curiosidade da resposta certa. RN17, RN18
             'curiosity' => $correctRegion?->curiosities()->inRandomOrder()->value('text') ?? $correctRegion?->info,
+            'curiosityAudioUrl' => \App\Support\Audio::curiosity($correctRegion?->iso_code),
             'feedback' => AnswerFeedback::build($result, true, $correctRegion?->name ?? 'desconhecida'),
             'match' => $this->summary($match, $mode),
             'newAchievements' => $newAchievements,
@@ -504,7 +505,9 @@ class MatchService
             'prompt' => $question->prompt,
             'difficulty' => $question->difficulty,
             'categoryId' => $question->category_id,
+            'category' => $question->category?->name,
             'audioPath' => $question->audio_path,
+            'audioUrl' => \App\Support\Audio::url($question->audio_path),
             'startedAt' => $startedAt->toIso8601ZuluString('millisecond'),
             'expiresAt' => $limit ? $startedAt->copy()->addSeconds($limit)->toIso8601ZuluString('millisecond') : null,
             'timeLimitSeconds' => $limit,

@@ -50,7 +50,7 @@
         ];
     @endphp
     @foreach ($nav as [$route, $icon, $label, $pattern])
-      @php($active = request()->is($pattern) || ($pattern === 'atividades*' && (request()->is('jogar') || request()->is('explorar') || request()->is('partidas/*'))))
+      @php($active = request()->is($pattern) || ($pattern === 'atividades*' && (request()->is('jogar') || request()->is('curiosidades') || request()->is('mapa-digital') || request()->is('partidas/*'))))
       <a href="{{ $me || $route === 'activities' ? route($route) : route('register') }}" class="{{ $active ? 'active' : '' }}" @if($active) aria-current="page" @endif>
         <x-icon :name="$icon" /> {{ $label }}
       </a>

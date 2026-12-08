@@ -46,7 +46,7 @@
           <tr>
             <td>{{ $ans->question->prompt }}</td>
             <td class="bold">{{ $ans->question->answerRegion->name }}</td>
-            <td>{{ $ans->touchedRegion?->name ?? '—' }} @if($ans->source === 'MAP')<span class="chip gray tiny">mapa tátil</span>@endif</td>
+            <td>{{ $ans->touchedRegion?->name ?? '—' }} @if($ans->source === 'MAP')<span class="chip gray tiny">mapa físico</span>@elseif($ans->source === 'DIGITAL')<span class="chip tiny">mapa digital</span>@endif</td>
             <td><span class="chip {{ $color }}"><x-icon :name="$icon" /> {{ $label }}</span></td>
             <td class="right nowrap">{{ $ans->response_time_ms ? number_format($ans->response_time_ms / 1000, 1, ',', '') . ' s' : '—' }}</td>
             <td class="right bold">{{ $ans->points_earned }}</td>

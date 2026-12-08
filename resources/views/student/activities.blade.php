@@ -12,7 +12,12 @@
   <div class="title-note"><span class="sparks"></span><h1>Atividade</h1></div>
   <span class="handwrite">Você consegue!</span>
 </div>
-<p class="muted bold" style="margin-top:-10px">Escolha como quer jogar. Em todos os modos você responde tocando no mapa tátil (ou no mapa da tela).</p>
+<p class="muted bold" style="margin-top:-10px">Escolha como quer jogar. Em todos os modos você responde no <b>mapa digital</b> (na tela) ou no <b>mapa físico</b> — o jogo pergunta antes de começar.</p>
+<a class="dm-entry" style="margin:6px 0 18px" href="{{ route('digital') }}">
+  <span class="ent-ico"><x-icon name="monitor" /></span>
+  <div><h3>Mapa Digital</h3><p>Jogue Treino, Competição e Curiosidades no mapa da tela: clique, dê zoom e ouça as perguntas.</p></div>
+  <span class="ent-go">Abrir mapa <x-icon name="arrow-right" /></span>
+</a>
 
 <div class="modes">
   <a class="mode-card mode-train" href="{{ route('activities.mode', 'treino') }}">

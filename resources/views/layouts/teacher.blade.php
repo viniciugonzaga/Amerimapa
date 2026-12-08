@@ -9,6 +9,7 @@
         ['teacher.dashboard', 'home', 'Visão geral', 'professor'],
         ['teacher.classes.index', 'users', 'Turmas e alunos', 'professor/turmas*'],
         ['teacher.activities.index', 'map', 'Atividades do mapa', 'professor/atividades*'],
+        ['digital', 'monitor', 'Mapa digital', 'mapa-digital'],
         ['teacher.questions.index', 'help', 'Perguntas', 'professor/perguntas*'],
         ['teacher.regions.index', 'pin', 'Regiões e pinos', 'professor/regioes*'],
         ['teacher.performance', 'trophy', 'Desempenho e ranking', 'professor/desempenho*'],

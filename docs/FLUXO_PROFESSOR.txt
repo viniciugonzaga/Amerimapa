@@ -101,15 +101,25 @@ LEGENDA
   4.1 MODO SALA DE AULA (dentro de Atividades)
       O que é: competição conduzida pelo professor com a turma toda.
       O que o professor faz:
-        1. Liga o mapa tátil (aparece "online" em Dispositivo).
-        2. Escolhe a atividade e clica "Iniciar aula".
-        3. Projeta a tela; a pergunta é lida em voz alta; um aluno por
-           vez toca o mapa tátil.
-        4. O mapa acende verde/vermelho e a tela mostra a curiosidade.
+        1. Escolhe a atividade e clica "Iniciar aula".
+        2. Escolhe o mapa: MAPA DIGITAL (projetado, clicável) ou MAPA
+           FÍSICO (precisa estar "online" em Dispositivo).
+        3. No digital, "Jogar em equipes" já vem ligado: 2 a 4 equipes,
+           uma pergunta para cada equipe por vez, placar e pódio no fim.
+        4. Projeta a tela; a pergunta aparece na legenda (e no áudio, se o
+           MP3 existir); um aluno por vez toca o mapa (digital ou tátil).
+        5. O LED (virtual ou real) acende verde/vermelho e a tela mostra a
+           curiosidade.
       O que leva / regras:
         ⚙ 40 segundos por pergunta, 1 tentativa, vale pontos;
         ⚙ professor não tem fases bloqueadas (abre qualquer fase);
         ⚙ partida fica no histórico/relatórios.
+
+
+  4.2 MAPA DIGITAL  [TELA] /mapa-digital  (menu lateral "Mapa digital")
+      Central para jogar/demonstrar no mapa da tela, com o Modo Sala de
+      Aula. Guia completo em docs/MAPA_DIGITAL.txt; áudios a gravar em
+      docs/AUDIOS_MAPA_DIGITAL.txt (basta copiar os MP3 para public/audio).
 
 
 ---------------------------------------------------------------------

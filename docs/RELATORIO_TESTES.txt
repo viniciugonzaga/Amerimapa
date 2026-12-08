@@ -1,12 +1,16 @@
 =====================================================================
-  AMERIMAPA — RELATÓRIO DE TESTES (execução real em 03/12/2026 22:50 UTC)
+  AMERIMAPA — RELATÓRIO DE TESTES (execução real em 08/12/2026 01:25)
   PHP 8.3.6 · Laravel 13.43.0
 =====================================================================
 
 RESUMO
-  1) php artisan amerimapa:verificar ........ 58/58 verificações passaram
-  2) php vendor/bin/phpunit ................. OK (22 tests, 864 assertions)
-  3) bash tests/terminal/testar_api.sh ...... 152 ok, 0 falhas
+  1) php artisan amerimapa:verificar ........ 63/63 verificações passaram
+  2) php vendor/bin/phpunit ................. OK (27 tests, 937 assertions)
+  3) bash tests/terminal/testar_api.sh ...... 162 ok, 0 falhas
+  4) Navegador (Chrome headless), mapa digital:
+     - Competição Fase 5 jogada clicando no mapa: 10/10 acertos, 423 pontos, conquistas Capitão e Brasileirinho
+     - Sala de Aula com 2 equipes: 8 perguntas, placar e pódio (empate 40 x 40)
+     - Treino (acerto + curiosidade), Curiosidades (busca 'bahia'), tela de escolha, central, celular 390 px: sem erros no console
 
 Obs.: executado com SQLite; o mapa físico foi exercitado pelos mesmos endpoints que o ESP32
 usa (heartbeat e touches com X-Device-Key). O firmware em uma placa real não foi testado aqui.
@@ -16,7 +20,7 @@ usa (heartbeat e touches com X-Device-Key). O firmware em uma placa real não fo
 # 1) php artisan amerimapa:verificar --detalhes
 #####################################################################
 
-AmeriMapa — verificação do sistema (sqlite: /tmp/dev.sqlite)
+AmeriMapa — verificação do sistema (sqlite)
 
 == Conteúdo: Américas e Brasil ==
  [OK] 3 regiões das Américas (América do Norte, América Central, América do Sul)
@@ -112,15 +116,15 @@ AmeriMapa — verificação do sistema (sqlite: /tmp/dev.sqlite)
  [OK] Modo Sala de Aula cadastrado (40s, pontua)
 
 == Contas e turmas ==
- [OK] Turma recebe código de entrada (CJ784H)
+ [OK] Turma recebe código de entrada (8MDTFG)
  [OK] Aluno entra na turma pelo código
  [OK] Senha guardada com hash (bcrypt)
 
 == Modo Treino ==
  [OK] Inicia treino com dificuldade Fácil
- [OK] Pergunta sorteada é fácil (Encontre a Região Norte do Brasil)
+ [OK] Pergunta sorteada é fácil (Encontre a América Central)
  [OK] Erro no treino não encerra a pergunta (tentativas livres)
- [OK] Acerto no treino: 0 pontos e mostra curiosidade (A maior região do Brasil, onde fica a maior parte …)
+ [OK] Acerto no treino: 0 pontos e mostra curiosidade (A América Central tem 20 países: 7 no istmo contin…)
  [OK] Treino termina concluído (10 acertos)
 
 == Modo Competição ==
@@ -141,12 +145,19 @@ AmeriMapa — verificação do sistema (sqlite: /tmp/dev.sqlite)
  [OK] Toque sem partida = curiosidade (touch.unbound)
  [OK] Pino desconhecido é rejeitado (RN05)
  [OK] Partida vinculada ao mapa
- [OK] Toque certo no estado responde: LED verde + faixa de áudio (Encontre a Paraíba (PB) 5D:10)
+ [OK] Toque certo no estado responde: LED verde + faixa de áudio (Encontre São Paulo (SP) 5E:10)
  [OK] Mapa sem sinal não pode ser vinculado (RN20)
  [OK] Evento "mapa desconectado" é publicado
 
 == Todas as perguntas respondidas pelo mapa físico ==
  [OK] 169/169 perguntas respondidas corretamente pelo pino certo
+
+== Mapa digital (web) ==
+ [OK] Os 35 países e 27 estados existem e são clicáveis no mapa digital (62 áreas no SVG)
+ [OK] Toda pergunta ativa pode ser respondida clicando no mapa digital (169 perguntas)
+ [OK] Competição jogada no mapa digital: erro = LED amarelo, acerto = LED verde (GREEN, YELLOW)
+ [OK] Respostas gravadas como DIGITAL
+ [OK] Pergunta traz legenda, categoria e audioUrl (null = "áudio em processamento")
 
 == Progresso e conquistas do aluno ==
  [OK] Progresso por fase calculado (1 fases concluídas)
@@ -162,7 +173,7 @@ AmeriMapa — verificação do sistema (sqlite: /tmp/dev.sqlite)
  [OK] Atividade da turma aparece só para os alunos da turma
  [OK] Notificações do professor
 
-[OK] Tudo certo: 58/58 verificações passaram.
+[OK] Tudo certo: 63/63 verificações passaram.
 
 
 #####################################################################
@@ -173,7 +184,14 @@ PHPUnit 12.5.44 by Sebastian Bergmann and contributors.
 Runtime:       PHP 8.3.6
 Configuration: /home/claude/amerimapa/phpunit.xml
 
-Time: 00:14.060, Memory: 60.50 MB
+Time: 00:19.233, Memory: 60.50 MB
+
+Digital Map (Tests\Feature\DigitalMap)
+ ✔ Every start asks digital or physical map
+ ✔ Digital and physical screens
+ ✔ Digital hub for student teacher and guest
+ ✔ Answers from the digital map follow the same rules
+ ✔ Audio urls appear when the mp3 exists
 
 Full Coverage (Tests\Feature\FullCoverage)
  ✔ Every public and student api route
@@ -203,7 +221,7 @@ Scoring Policy (Tests\Unit\ScoringPolicy)
  ✔ Speed and streak bonus
  ✔ Touching a country answers its region
 
-OK (22 tests, 864 assertions)
+OK (27 tests, 937 assertions)
 
 
 #####################################################################
@@ -268,32 +286,44 @@ OK (22 tests, 864 assertions)
 
 == 4. Treino (sem tempo, tentativas livres, sem pontos) ==
 ✔ POST   /matches                                         → 201  iniciar treino fase 1
-✔ POST   /matches/140/next-question                       → 200  
+✔ POST   /matches/133/next-question                       → 200  
 ✔   sem cronômetro = null
-✔ POST   /matches/140/answers                             → 200  resposta errada
+✔ POST   /matches/133/answers                             → 200  resposta errada
 ✔   acertou? = false
 ✔   LED = YELLOW
-✔ POST   /matches/140/answers                             → 200  resposta certa
+✔ POST   /matches/133/answers                             → 200  resposta certa
 ✔   acertou? = true
 ✔   pontos no treino = 0
-✔ POST   /matches/140/next-question                       → 200  próxima pergunta
-✔ POST   /matches/140/skip                                → 200  pular pergunta
-✔ POST   /matches/140/finish                              → 200  encerrar treino
+✔ POST   /matches/133/next-question                       → 200  próxima pergunta
+✔ POST   /matches/133/skip                                → 200  pular pergunta
+✔ POST   /matches/133/finish                              → 200  encerrar treino
 ✔   status = COMPLETED
-✔ GET    /matches/140/answers                             → 200  
+✔ GET    /matches/133/answers                             → 200  
 
 == 5. Competição (30 s, 2 tentativas, pontos e bônus) ==
 ✔ POST   /matches                                         → 201  iniciar competição fase 1
 ✔   cronômetro = 30
-✔ GET    /matches/141                                     → 200  resultado
+✔ GET    /matches/134                                     → 200  resultado
 ✔   partida concluída = COMPLETED
 ✔   acertos = 8
       pontos: 255 · melhor sequência: 8
 ✔ POST   /matches                                         → 422  fase bloqueada para aluno novo
 ✔ POST   /matches                                         → 422  Curiosidades não abre partida
 
+== 5b. Mapa digital (web) ==
+✔ POST   /matches                                         → 201  treino no mapa digital
+✔ POST   /matches/135/next-question                       → 200  pergunta com legenda e áudio
+✔   tem audioUrl = true
+✔   categoria na legenda = sim
+✔ POST   /matches/135/answers                             → 200  clique certo no mapa digital
+✔   LED virtual = GREEN
+✔   feedback com audioUrl = true
+✔ POST   /matches/135/answers                             → 400  origem inválida recusada
+✔ POST   /matches/135/finish                              → 200  
+
 == 6. Curiosidades ==
 ✔ POST   /regions/52/explore                              → 200  explorar a Bahia
+✔   ficha com audioUrl = true
 ✔   curiosidade oficial = sim
 
 == 7. Progresso e conquistas do aluno ==
@@ -316,18 +346,18 @@ OK (22 tests, 864 assertions)
 ✔ POST   /hardware/touches                                → 422  pino desconhecido
 ✔ POST   /matches                                         → 201  competição Perguntas do Brasil
 ✔ POST   /hardware/bind-match                             → 200  ligar mapa à partida
-      Qual estado nordestino tem Salvador como capital? → pino 5D:07 → LED GREEN
-      Qual estado da Região Sul tem Florianópolis como capital? → pino 5F:01 → LED GREEN
       Qual estado brasileiro tem Porto Velho como capital? → pino 5D:03 → LED GREEN
-      Qual estado brasileiro tem a cidade do Rio de Janeiro como capital? → pino 5E:09 → LED GREEN
-      Qual estado brasileiro tem Rio Branco como capital? → pino 5C:11 → LED GREEN
-      Qual estado brasileiro tem Palmas como capital e foi criado em 1988? → pino 5D:05 → LED GREEN
-      Qual estado brasileiro tem Porto Alegre como capital e faz fronteira com a Argentina e o Uruguai? → pino 5F:00 → LED GREEN
+      Qual estado da Região Sul tem Curitiba como capital? → pino 5E:11 → LED GREEN
+      Qual estado do Centro-Oeste tem Campo Grande como capital? → pino 5E:06 → LED GREEN
       Qual estado brasileiro tem Teresina como capital? → pino 5E:00 → LED GREEN
-      Qual estado brasileiro tem Macapá como capital? → pino 5D:00 → LED GREEN
-      Qual estado da Região Norte tem Belém como capital? → pino 5D:02 → LED GREEN
+      Qual unidade federativa brasileira abriga Brasília, a capital do país? → pino 5E:03 → LED GREEN
+      Qual estado nordestino tem São Luís como capital? → pino 5D:09 → LED GREEN
+      Qual estado brasileiro tem João Pessoa como capital? → pino 5D:10 → LED GREEN
+      Qual estado brasileiro tem Palmas como capital e foi criado em 1988? → pino 5D:05 → LED GREEN
+      Qual estado brasileiro tem a cidade do Rio de Janeiro como capital? → pino 5E:09 → LED GREEN
+      Qual é o menor estado brasileiro em extensão territorial e tem Aracaju como capital? → pino 5E:02 → LED GREEN
 ✔   perguntas respondidas pelo mapa = 10
-✔ GET    /hardware/events/poll?matchId=142&after=0        → 200  
+✔ GET    /hardware/events/poll?matchId=136&after=0        → 200  
 ✔   evento de fim = number
 ✔ POST   /hardware/unbind                                 → 200  desligar mapa
 
@@ -340,7 +370,7 @@ OK (22 tests, 864 assertions)
 ✔ GET    /classes/1                                       → 200  
 ✔ GET    /reports/classes/1                               → 200  relatório da turma
 ✔ POST   /classes                                         → 201  criar turma
-      código da turma: SW5DZ9
+      código da turma: 86WQYP
 ✔ PATCH  /classes/6                                       → 200  
 ✔ POST   /players                                         → 201  cadastrar aluno
 ✔ POST   /questions                                       → 201  criar pergunta
@@ -352,10 +382,10 @@ OK (22 tests, 864 assertions)
 ✔ DELETE /questions/170                                   → 204  
 ✔ DELETE /players/53                                      → 204  
 ✔ DELETE /classes/6                                       → 204  
-✔ DELETE /matches/142                                     → 403  só admin apaga partidas
+✔ DELETE /matches/136                                     → 403  só admin apaga partidas
 
 == 10. Sair ==
 ✔ POST   /auth/logout                                     → 204  
 ✔ GET    /auth/me                                         → 401  token revogado
 
- Resultado: 152 ok, 0 falhas
+ Resultado: 162 ok, 0 falhas

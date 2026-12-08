@@ -50,6 +50,7 @@ class MapRegion extends Model
             'info' => $this->info,
             'path' => $this->ancestorNames(),
             'curiosities' => $this->curiosities()->pluck('text')->all(),
+            'audioUrl' => \App\Support\Audio::curiosity($this->iso_code),
         ];
     }
 

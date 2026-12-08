@@ -1,0 +1,252 @@
+=====================================================================
+  AMERIMAPA — ÁUDIOS DO MAPA DIGITAL (lista de arquivos esperados)
+=====================================================================
+
+Coloque os MP3 em public/audio/ com EXATAMENTE estes nomes. São os mesmos
+arquivos do cartão microSD do DFPlayer (pasta mp3/). Assim que um arquivo
+existir, o botão "Ouvir áudio" passa a tocá-lo; enquanto não existir, a tela
+mostra: "Áudio ainda em processamento, leia a legenda para resolver a pergunta."
+Não precisa reiniciar nada: a API verifica o arquivo a cada pergunta.
+
+1) FEEDBACK (LED + som de cada resposta) — public/audio/mp3/
+   mp3/0001.mp3           acertou
+   mp3/0002.mp3           errou (pergunta fechou)
+   mp3/0003.mp3           tempo esgotado
+   mp3/0004.mp3           quase! tente de novo
+   mp3/0005.mp3           pergunta pulada
+   (sem esses arquivos o mapa digital usa sons sintetizados no navegador)
+
+2) NARRAÇÃO DE CADA PERGUNTA — public/audio/mp3/  (leia o texto exatamente)
+   mp3/0100.mp3    Encontre a América do Norte   [resposta: América do Norte]
+   mp3/0101.mp3    Encontre a América Central   [resposta: América Central]
+   mp3/0102.mp3    Encontre a América do Sul   [resposta: América do Sul]
+   mp3/0103.mp3    Encontre a Região Norte do Brasil   [resposta: Região Norte]
+   mp3/0104.mp3    Encontre a Região Nordeste do Brasil   [resposta: Região Nordeste]
+   mp3/0105.mp3    Encontre a Região Centro-Oeste do Brasil   [resposta: Região Centro-Oeste]
+   mp3/0106.mp3    Encontre a Região Sudeste do Brasil   [resposta: Região Sudeste]
+   mp3/0107.mp3    Encontre a Região Sul do Brasil   [resposta: Região Sul]
+   mp3/0108.mp3    Encontre o Canadá   [resposta: Canadá]
+   mp3/0109.mp3    Encontre os Estados Unidos   [resposta: Estados Unidos]
+   mp3/0110.mp3    Encontre o México   [resposta: México]
+   mp3/0111.mp3    Encontre Belize   [resposta: Belize]
+   mp3/0112.mp3    Encontre a Guatemala   [resposta: Guatemala]
+   mp3/0113.mp3    Encontre Honduras   [resposta: Honduras]
+   mp3/0114.mp3    Encontre El Salvador   [resposta: El Salvador]
+   mp3/0115.mp3    Encontre a Nicarágua   [resposta: Nicarágua]
+   mp3/0116.mp3    Encontre a Costa Rica   [resposta: Costa Rica]
+   mp3/0117.mp3    Encontre o Panamá   [resposta: Panamá]
+   mp3/0118.mp3    Encontre Cuba   [resposta: Cuba]
+   mp3/0119.mp3    Encontre a Jamaica   [resposta: Jamaica]
+   mp3/0120.mp3    Encontre o Haiti   [resposta: Haiti]
+   mp3/0121.mp3    Encontre a República Dominicana   [resposta: República Dominicana]
+   mp3/0122.mp3    Encontre as Bahamas   [resposta: Bahamas]
+   mp3/0123.mp3    Encontre Trindade e Tobago   [resposta: Trindade e Tobago]
+   mp3/0124.mp3    Encontre Barbados   [resposta: Barbados]
+   mp3/0125.mp3    Encontre Santa Lúcia   [resposta: Santa Lúcia]
+   mp3/0126.mp3    Encontre Granada   [resposta: Granada]
+   mp3/0127.mp3    Encontre São Vicente e Granadinas   [resposta: São Vicente e Granadinas]
+   mp3/0128.mp3    Encontre Antígua e Barbuda   [resposta: Antígua e Barbuda]
+   mp3/0129.mp3    Encontre a Dominica   [resposta: Dominica]
+   mp3/0130.mp3    Encontre São Cristóvão e Neves   [resposta: São Cristóvão e Neves]
+   mp3/0131.mp3    Encontre o Brasil   [resposta: Brasil]
+   mp3/0132.mp3    Encontre a Argentina   [resposta: Argentina]
+   mp3/0133.mp3    Encontre o Chile   [resposta: Chile]
+   mp3/0134.mp3    Encontre o Uruguai   [resposta: Uruguai]
+   mp3/0135.mp3    Encontre o Paraguai   [resposta: Paraguai]
+   mp3/0136.mp3    Encontre a Bolívia   [resposta: Bolívia]
+   mp3/0137.mp3    Encontre o Peru   [resposta: Peru]
+   mp3/0138.mp3    Encontre o Equador   [resposta: Equador]
+   mp3/0139.mp3    Encontre a Colômbia   [resposta: Colômbia]
+   mp3/0140.mp3    Encontre a Venezuela   [resposta: Venezuela]
+   mp3/0141.mp3    Encontre a Guiana   [resposta: Guiana]
+   mp3/0142.mp3    Encontre o Suriname   [resposta: Suriname]
+   mp3/0143.mp3    Qual país da América do Norte tem Ottawa como capital?   [resposta: Canadá]
+   mp3/0144.mp3    Em qual país está localizada a cidade de Washington, D.C.?   [resposta: Estados Unidos]
+   mp3/0145.mp3    Qual país da América do Norte tem a Cidade do México como capital?   [resposta: México]
+   mp3/0146.mp3    Qual país da América Central tem Belmopan como capital?   [resposta: Belize]
+   mp3/0147.mp3    Qual país da América Central tem a Cidade da Guatemala como capital?   [resposta: Guatemala]
+   mp3/0148.mp3    Qual país da América Central tem Tegucigalpa como capital?   [resposta: Honduras]
+   mp3/0149.mp3    Qual país da América Central tem San Salvador como capital?   [resposta: El Salvador]
+   mp3/0150.mp3    Qual país da América Central tem Manágua como capital?   [resposta: Nicarágua]
+   mp3/0151.mp3    Qual país da América Central tem San José como capital?   [resposta: Costa Rica]
+   mp3/0152.mp3    Qual país da América Central possui um canal que liga os oceanos Atlântico e Pacífico?   [resposta: Panamá]
+   mp3/0153.mp3    Qual país caribenho tem Havana como capital?   [resposta: Cuba]
+   mp3/0154.mp3    Qual país insular tem Kingston como capital?   [resposta: Jamaica]
+   mp3/0155.mp3    Qual país da ilha de Hispaniola tem Porto Príncipe como capital?   [resposta: Haiti]
+   mp3/0156.mp3    Qual país ocupa a parte oriental da ilha de Hispaniola e tem Santo Domingo como capital?   [resposta: República Dominicana]
+   mp3/0157.mp3    Qual país insular tem Nassau como capital?   [resposta: Bahamas]
+   mp3/0158.mp3    Qual país caribenho tem Porto da Espanha como capital?   [resposta: Trindade e Tobago]
+   mp3/0159.mp3    Qual país caribenho tem Bridgetown como capital?   [resposta: Barbados]
+   mp3/0160.mp3    Qual país caribenho tem Castries como capital?   [resposta: Santa Lúcia]
+   mp3/0161.mp3    Qual país caribenho tem Saint George's como capital?   [resposta: Granada]
+   mp3/0162.mp3    Qual país caribenho tem Kingstown como capital?   [resposta: São Vicente e Granadinas]
+   mp3/0163.mp3    Qual país tem Saint John's como capital?   [resposta: Antígua e Barbuda]
+   mp3/0164.mp3    Qual país insular tem Roseau como capital?   [resposta: Dominica]
+   mp3/0165.mp3    Qual país caribenho tem Basseterre como capital?   [resposta: São Cristóvão e Neves]
+   mp3/0166.mp3    Qual é o maior país da América do Sul em extensão territorial e tem Brasília como capital?   [resposta: Brasil]
+   mp3/0167.mp3    Qual país sul-americano tem Buenos Aires como capital?   [resposta: Argentina]
+   mp3/0168.mp3    Qual país sul-americano possui um território estreito e comprido entre a Cordilheira dos Andes e o Oceano Pacífico?   [resposta: Chile]
+   mp3/0169.mp3    Qual país sul-americano tem Montevidéu como capital?   [resposta: Uruguai]
+   mp3/0170.mp3    Qual país sul-americano tem Assunção como capital?   [resposta: Paraguai]
+   mp3/0171.mp3    Qual país sul-americano tem Sucre como capital constitucional?   [resposta: Bolívia]
+   mp3/0172.mp3    Qual país sul-americano tem Lima como capital e abriga a antiga cidade inca de Machu Picchu?   [resposta: Peru]
+   mp3/0173.mp3    Qual país sul-americano tem Quito como capital e seu nome faz referência à linha imaginária que divide a Terra?   [resposta: Equador]
+   mp3/0174.mp3    Qual país sul-americano tem Bogotá como capital?   [resposta: Colômbia]
+   mp3/0175.mp3    Qual país sul-americano tem Caracas como capital?   [resposta: Venezuela]
+   mp3/0176.mp3    Qual país da América do Sul tem Georgetown como capital?   [resposta: Guiana]
+   mp3/0177.mp3    Qual país sul-americano tem Paramaribo como capital e possui o holandês como idioma oficial?   [resposta: Suriname]
+   mp3/0178.mp3    Encontre o Acre (AC)   [resposta: Acre]
+   mp3/0179.mp3    Encontre o Amapá (AP)   [resposta: Amapá]
+   mp3/0180.mp3    Encontre o Amazonas (AM)   [resposta: Amazonas]
+   mp3/0181.mp3    Encontre o Pará (PA)   [resposta: Pará]
+   mp3/0182.mp3    Encontre Rondônia (RO)   [resposta: Rondônia]
+   mp3/0183.mp3    Encontre Roraima (RR)   [resposta: Roraima]
+   mp3/0184.mp3    Encontre Tocantins (TO)   [resposta: Tocantins]
+   mp3/0185.mp3    Encontre Alagoas (AL)   [resposta: Alagoas]
+   mp3/0186.mp3    Encontre a Bahia (BA)   [resposta: Bahia]
+   mp3/0187.mp3    Encontre o Ceará (CE)   [resposta: Ceará]
+   mp3/0188.mp3    Encontre o Maranhão (MA)   [resposta: Maranhão]
+   mp3/0189.mp3    Encontre a Paraíba (PB)   [resposta: Paraíba]
+   mp3/0190.mp3    Encontre Pernambuco (PE)   [resposta: Pernambuco]
+   mp3/0191.mp3    Encontre o Piauí (PI)   [resposta: Piauí]
+   mp3/0192.mp3    Encontre o Rio Grande do Norte (RN)   [resposta: Rio Grande do Norte]
+   mp3/0193.mp3    Encontre Sergipe (SE)   [resposta: Sergipe]
+   mp3/0194.mp3    Encontre o Distrito Federal (DF)   [resposta: Distrito Federal]
+   mp3/0195.mp3    Encontre Goiás (GO)   [resposta: Goiás]
+   mp3/0196.mp3    Encontre Mato Grosso (MT)   [resposta: Mato Grosso]
+   mp3/0197.mp3    Encontre Mato Grosso do Sul (MS)   [resposta: Mato Grosso do Sul]
+   mp3/0198.mp3    Encontre o Espírito Santo (ES)   [resposta: Espírito Santo]
+   mp3/0199.mp3    Encontre Minas Gerais (MG)   [resposta: Minas Gerais]
+   mp3/0200.mp3    Encontre o Rio de Janeiro (RJ)   [resposta: Rio de Janeiro]
+   mp3/0201.mp3    Encontre São Paulo (SP)   [resposta: São Paulo]
+   mp3/0202.mp3    Encontre o Paraná (PR)   [resposta: Paraná]
+   mp3/0203.mp3    Encontre o Rio Grande do Sul (RS)   [resposta: Rio Grande do Sul]
+   mp3/0204.mp3    Encontre Santa Catarina (SC)   [resposta: Santa Catarina]
+   mp3/0205.mp3    Qual estado brasileiro tem Rio Branco como capital?   [resposta: Acre]
+   mp3/0206.mp3    Qual estado brasileiro tem Macapá como capital?   [resposta: Amapá]
+   mp3/0207.mp3    Qual estado brasileiro tem Manaus como capital e abriga parte da Floresta Amazônica?   [resposta: Amazonas]
+   mp3/0208.mp3    Qual estado da Região Norte tem Belém como capital?   [resposta: Pará]
+   mp3/0209.mp3    Qual estado brasileiro tem Porto Velho como capital?   [resposta: Rondônia]
+   mp3/0210.mp3    Qual é o estado mais ao norte do Brasil e tem Boa Vista como capital?   [resposta: Roraima]
+   mp3/0211.mp3    Qual estado brasileiro tem Palmas como capital e foi criado em 1988?   [resposta: Tocantins]
+   mp3/0212.mp3    Qual estado nordestino tem Maceió como capital?   [resposta: Alagoas]
+   mp3/0213.mp3    Qual estado nordestino tem Salvador como capital?   [resposta: Bahia]
+   mp3/0214.mp3    Qual estado brasileiro tem Fortaleza como capital?   [resposta: Ceará]
+   mp3/0215.mp3    Qual estado nordestino tem São Luís como capital?   [resposta: Maranhão]
+   mp3/0216.mp3    Qual estado brasileiro tem João Pessoa como capital?   [resposta: Paraíba]
+   mp3/0217.mp3    Qual estado nordestino tem Recife como capital?   [resposta: Pernambuco]
+   mp3/0218.mp3    Qual estado brasileiro tem Teresina como capital?   [resposta: Piauí]
+   mp3/0219.mp3    Qual estado nordestino tem Natal como capital?   [resposta: Rio Grande do Norte]
+   mp3/0220.mp3    Qual é o menor estado brasileiro em extensão territorial e tem Aracaju como capital?   [resposta: Sergipe]
+   mp3/0221.mp3    Qual unidade federativa brasileira abriga Brasília, a capital do país?   [resposta: Distrito Federal]
+   mp3/0222.mp3    Qual estado do Centro-Oeste tem Goiânia como capital?   [resposta: Goiás]
+   mp3/0223.mp3    Qual estado brasileiro tem Cuiabá como capital e abriga parte do Pantanal?   [resposta: Mato Grosso]
+   mp3/0224.mp3    Qual estado do Centro-Oeste tem Campo Grande como capital?   [resposta: Mato Grosso do Sul]
+   mp3/0225.mp3    Qual estado brasileiro tem Vitória como capital?   [resposta: Espírito Santo]
+   mp3/0226.mp3    Qual estado do Sudeste tem Belo Horizonte como capital?   [resposta: Minas Gerais]
+   mp3/0227.mp3    Qual estado brasileiro tem a cidade do Rio de Janeiro como capital?   [resposta: Rio de Janeiro]
+   mp3/0228.mp3    Qual é o estado mais populoso do Brasil e tem a cidade de São Paulo como capital?   [resposta: São Paulo]
+   mp3/0229.mp3    Qual estado da Região Sul tem Curitiba como capital?   [resposta: Paraná]
+   mp3/0230.mp3    Qual estado brasileiro tem Porto Alegre como capital e faz fronteira com a Argentina e o Uruguai?   [resposta: Rio Grande do Sul]
+   mp3/0231.mp3    Qual estado da Região Sul tem Florianópolis como capital?   [resposta: Santa Catarina]
+   mp3/0232.mp3    Encontre o maior país das Américas em área   [resposta: Canadá]
+   mp3/0233.mp3    Encontre o país da Estátua da Liberdade   [resposta: Estados Unidos]
+   mp3/0234.mp3    Encontre a maior ilha do Caribe   [resposta: Cuba]
+   mp3/0235.mp3    Encontre o estado onde fica o Cristo Redentor   [resposta: Rio de Janeiro]
+   mp3/0236.mp3    Encontre a unidade federativa onde fica a capital do Brasil   [resposta: Distrito Federal]
+   mp3/0237.mp3    Encontre o país onde fica Machu Picchu   [resposta: Peru]
+   mp3/0238.mp3    Encontre o país do Deserto do Atacama   [resposta: Chile]
+   mp3/0239.mp3    Encontre o país cortado por um canal que liga o Atlântico ao Pacífico   [resposta: Panamá]
+   mp3/0240.mp3    Encontre o país dono das Ilhas Galápagos   [resposta: Equador]
+   mp3/0241.mp3    Encontre a terra do reggae   [resposta: Jamaica]
+   mp3/0242.mp3    Encontre o país construído sobre a antiga capital dos astecas   [resposta: México]
+   mp3/0243.mp3    Encontre o país que divide a Usina de Itaipu com o Brasil   [resposta: Paraguai]
+   mp3/0244.mp3    Encontre o estado das Cataratas do Iguaçu   [resposta: Paraná]
+   mp3/0245.mp3    Encontre o estado do Encontro das Águas   [resposta: Amazonas]
+   mp3/0246.mp3    Encontre o estado da primeira capital do Brasil   [resposta: Bahia]
+   mp3/0247.mp3    Encontre o estado de Fernando de Noronha   [resposta: Pernambuco]
+   mp3/0248.mp3    Encontre o estado de Ouro Preto e do pão de queijo   [resposta: Minas Gerais]
+   mp3/0249.mp3    Encontre o estado de Bonito e seus rios cristalinos   [resposta: Mato Grosso do Sul]
+   mp3/0250.mp3    Encontre o país do Salar de Uyuni   [resposta: Bolívia]
+   mp3/0251.mp3    Encontre o país onde fica o Aconcágua   [resposta: Argentina]
+   mp3/0252.mp3    Encontre o país que venceu a primeira Copa do Mundo, em 1930   [resposta: Uruguai]
+   mp3/0253.mp3    Encontre o país do Salto Ángel   [resposta: Venezuela]
+   mp3/0254.mp3    Encontre o maior produtor de esmeraldas do mundo   [resposta: Colômbia]
+   mp3/0255.mp3    Encontre o único país da América do Sul que fala holandês   [resposta: Suriname]
+   mp3/0256.mp3    Encontre o único país da América do Sul que fala inglês   [resposta: Guiana]
+   mp3/0257.mp3    Encontre o país que aboliu o exército em 1948   [resposta: Costa Rica]
+   mp3/0258.mp3    Encontre a "ilha das especiarias"   [resposta: Granada]
+   mp3/0259.mp3    Encontre o país das 365 praias   [resposta: Antígua e Barbuda]
+   mp3/0260.mp3    Encontre o país das pirâmides maias de Tikal   [resposta: Guatemala]
+   mp3/0261.mp3    Encontre o menor país das Américas   [resposta: São Cristóvão e Neves]
+   mp3/0262.mp3    Encontre o estado mais novo do Brasil   [resposta: Tocantins]
+   mp3/0263.mp3    Encontre o estado dos Lençóis Maranhenses   [resposta: Maranhão]
+   mp3/0264.mp3    Encontre o estado do ponto mais a leste das Américas   [resposta: Paraíba]
+   mp3/0265.mp3    Encontre o estado do Monte Roraima   [resposta: Roraima]
+   mp3/0266.mp3    Encontre o menor estado do Brasil   [resposta: Sergipe]
+   mp3/0267.mp3    Encontre o estado onde a linha do Equador passa pela capital   [resposta: Amapá]
+   mp3/0268.mp3    Encontre o estado da Serra da Capivara   [resposta: Piauí]
+
+3) CURIOSIDADE DE CADA LUGAR — public/audio/curiosidades/<código>.mp3
+   ATG.mp3    Antígua e Barbuda — Antígua abriga o antigo Estaleiro Naval de Nelson, uma construção histórica utilizada pela Marinha britânica e reconhecida como Patrimônio Mundial pela UNESCO.
+   ARG.mp3    Argentina — A Argentina abriga o Aconcágua, a montanha mais alta das Américas, com aproximadamente 6.962 metros de altitude.
+   BHS.mp3    Bahamas — As Bahamas são formadas por centenas de ilhas e ilhotas espalhadas pelo Oceano Atlântico, com águas conhecidas por suas tonalidades azul-turquesa.
+   BRB.mp3    Barbados — A capital Bridgetown possui um centro histórico e uma área militar reconhecidos como Patrimônio Mundial pela UNESCO.
+   BLZ.mp3    Belize — Belize abriga uma importante barreira de corais, considerada a segunda maior do mundo, que serve de habitat para tartarugas, peixes e diversas espécies marinhas.
+   BOL.mp3    Bolívia — A Bolívia abriga o Salar de Uyuni, considerado o maior deserto de sal do mundo, com uma paisagem extensa que pode formar grandes espelhos naturais durante períodos de chuva.
+   BRA.mp3    Brasil — O Brasil abriga a maior parte da Floresta Amazônica, que possui uma enorme diversidade de animais, plantas e rios.
+   CAN.mp3    Canadá — O Canadá é o segundo maior país do mundo em extensão territorial e possui o maior litoral do planeta, devido à grande quantidade de ilhas e áreas costeiras.
+   CHL.mp3    Chile — O Chile abriga o Deserto do Atacama, considerado um dos lugares mais secos do planeta, com regiões que passam longos períodos sem registrar chuvas.
+   COL.mp3    Colômbia — A Colômbia é o único país da América do Sul com litoral tanto no Oceano Pacífico quanto no Mar do Caribe.
+   CRI.mp3    Costa Rica — A Costa Rica é conhecida pela preservação ambiental e abriga uma grande diversidade de animais e plantas, além de florestas tropicais, vulcões e parques naturais.
+   CUB.mp3    Cuba — Cuba é a maior ilha do Caribe e possui uma cultura musical muito conhecida, com ritmos como salsa e son cubano.
+   DMA.mp3    Dominica — Dominica possui o Lago Fervente, conhecido internacionalmente como Boiling Lake, uma formação natural aquecida pela atividade vulcânica.
+   SLV.mp3    El Salvador — El Salvador é o menor país da América Central em extensão territorial e possui diversas paisagens vulcânicas.
+   ECU.mp3    Equador — O Equador abriga as Ilhas Galápagos, um arquipélago famoso por suas espécies únicas de animais e por sua importância para os estudos sobre a evolução das espécies.
+   USA.mp3    Estados Unidos — Os Estados Unidos abrigam o Parque Nacional de Yellowstone, criado em 1872 e considerado o primeiro parque nacional do mundo.
+   GRD.mp3    Granada — Granada é conhecida como a Ilha das Especiarias por sua produção de noz-moscada e outras especiarias utilizadas na culinária.
+   GTM.mp3    Guatemala — A Guatemala abriga Tikal, uma antiga cidade maia localizada em meio a uma floresta tropical, com grandes templos e construções arqueológicas.
+   GUY.mp3    Guiana — A Guiana é o único país independente da América do Sul que possui o inglês como idioma oficial.
+   HTI.mp3    Haiti — O Haiti declarou sua independência em 1804 e se tornou a primeira república independente de maioria negra, após uma revolução contra o domínio colonial francês.
+   HND.mp3    Honduras — Honduras abriga as ruínas de Copán, um importante centro político, cultural e religioso da antiga civilização maia.
+   JAM.mp3    Jamaica — A Jamaica é o berço do reggae, gênero musical que se tornou conhecido mundialmente e foi reconhecido pela UNESCO como Patrimônio Cultural Imaterial da Humanidade.
+   MEX.mp3    México — O México abriga Chichén Itzá, uma antiga cidade da civilização maia conhecida por suas impressionantes construções, incluindo a pirâmide de Kukulcán.
+   NIC.mp3    Nicarágua — A Nicarágua é o maior país da América Central em extensão territorial e abriga o Lago Nicarágua, um dos maiores lagos de água doce da região.
+   PAN.mp3    Panamá — O Canal do Panamá é uma das principais rotas comerciais marítimas do mundo, permitindo que embarcações atravessem o continente sem precisar contornar a América do Sul.
+   PRY.mp3    Paraguai — No Paraguai, o espanhol e o guarani são idiomas oficiais. A língua guarani também é bastante utilizada pela população no cotidiano.
+   PER.mp3    Peru — Machu Picchu está localizada na Cordilheira dos Andes e é uma das construções mais famosas da antiga civilização inca, reconhecida como Patrimônio Mundial pela UNESCO.
+   DOM.mp3    República Dominicana — A República Dominicana abriga o Pico Duarte, a montanha mais alta de todo o Caribe.
+   LCA.mp3    Santa Lúcia — Santa Lúcia é famosa pelos Pitons, duas grandes montanhas de origem vulcânica que se elevam próximas ao litoral e são reconhecidas pela UNESCO.
+   SUR.mp3    Suriname — O Suriname é o menor país independente da América do Sul em extensão territorial e possui grandes áreas de floresta tropical.
+   KNA.mp3    São Cristóvão e Neves — O país é formado por duas ilhas principais. A ilha de Neves é conhecida por ser o local de nascimento de Alexander Hamilton, um dos fundadores dos Estados Unidos.
+   VCT.mp3    São Vicente e Granadinas — O país é formado pela ilha de São Vicente e por várias ilhas menores chamadas Granadinas, conhecidas por suas paisagens tropicais e praias.
+   TTO.mp3    Trindade e Tobago — Trindade e Tobago é o lugar de origem do steelpan, um instrumento musical produzido a partir de tambores de aço e considerado o instrumento nacional do país.
+   URY.mp3    Uruguai — O Uruguai foi o país anfitrião da primeira Copa do Mundo de Futebol, realizada em 1930, e também conquistou o título daquela edição.
+   VEN.mp3    Venezuela — A Venezuela abriga o Salto Ángel, considerado a cachoeira mais alta do mundo, com aproximadamente 979 metros de altura.
+   BR-AC.mp3  Acre — O Acre foi incorporado oficialmente ao território brasileiro por meio do Tratado de Petrópolis, assinado em 1903, após negociações com a Bolívia.
+   BR-AL.mp3  Alagoas — Alagoas possui piscinas naturais formadas por recifes de corais, especialmente na região de Maragogi, onde a água fica bastante transparente em determinadas condições de maré.
+   BR-AP.mp3  Amapá — Macapá é cortada pela Linha do Equador. Na cidade existe o Marco Zero, monumento que representa a passagem dessa linha imaginária.
+   BR-AM.mp3  Amazonas — O Amazonas é o maior estado brasileiro em extensão territorial e abriga o famoso Encontro das Águas, onde os rios Negro e Solimões correm lado a lado antes de formarem o Rio Amazonas.
+   BR-BA.mp3  Bahia — Salvador foi a primeira capital do Brasil, permanecendo nessa função de 1549 até 1763, quando a capital foi transferida para o Rio de Janeiro.
+   BR-CE.mp3  Ceará — O Ceará abriga a região de Jericoacoara, conhecida por suas grandes dunas de areia, lagoas e ventos favoráveis à prática de esportes aquáticos.
+   BR-DF.mp3  Distrito Federal — Brasília foi inaugurada em 21 de abril de 1960 e foi planejada pelos urbanistas Lúcio Costa e Oscar Niemeyer. Seu conjunto urbanístico é reconhecido como Patrimônio Mundial pela UNESCO.
+   BR-ES.mp3  Espírito Santo — O Espírito Santo faz divisa com Minas Gerais e abriga parte do Pico da Bandeira, uma das montanhas mais altas do Brasil, localizada na divisa entre os dois estados.
+   BR-GO.mp3  Goiás — Goiás abriga o Parque Nacional da Chapada dos Veadeiros, conhecido por seus cânions, cachoeiras e formações rochosas muito antigas.
+   BR-MA.mp3  Maranhão — O Maranhão abriga o Parque Nacional dos Lençóis Maranhenses, famoso por suas enormes dunas de areia branca e lagoas que se formam com a água das chuvas.
+   BR-MT.mp3  Mato Grosso — O Mato Grosso possui áreas de três importantes biomas brasileiros: Amazônia, Cerrado e Pantanal, apresentando uma grande variedade de paisagens naturais.
+   BR-MS.mp3  Mato Grosso do Sul — Mato Grosso do Sul abriga a região de Bonito, famosa por seus rios de águas cristalinas, cavernas, cachoeiras e atividades de ecoturismo.
+   BR-MG.mp3  Minas Gerais — Minas Gerais é o estado brasileiro com o maior número de municípios, totalizando 853 cidades.
+   BR-PR.mp3  Paraná — O Paraná abriga as Cataratas do Iguaçu, um conjunto de centenas de quedas-d'água localizado na fronteira entre Brasil e Argentina.
+   BR-PB.mp3  Paraíba — A Paraíba abriga a Ponta do Seixas, considerada o ponto mais oriental das Américas em território continental.
+   BR-PA.mp3  Pará — O Pará abriga a Ilha de Marajó, conhecida por suas paisagens naturais e pela presença de búfalos, animais que fazem parte da cultura e da economia local.
+   BR-PE.mp3  Pernambuco — O arquipélago de Fernando de Noronha pertence ao estado de Pernambuco e é conhecido por suas praias, águas cristalinas e grande diversidade de vida marinha.
+   BR-PI.mp3  Piauí — O Piauí abriga o Parque Nacional da Serra da Capivara, conhecido por suas pinturas rupestres e importantes registros da presença humana na região há milhares de anos.
+   BR-RN.mp3  Rio Grande do Norte — O Rio Grande do Norte possui paisagens marcadas por grandes dunas de areia, como as de Genipabu, onde são realizados passeios turísticos de buggy.
+   BR-RS.mp3  Rio Grande do Sul — O Rio Grande do Sul é o estado localizado mais ao sul do Brasil e possui áreas do bioma Pampa, caracterizado por grandes campos e vegetação rasteira.
+   BR-RJ.mp3  Rio de Janeiro — O estado abriga o Cristo Redentor, um dos monumentos mais conhecidos do Brasil, localizado no alto do Morro do Corcovado, na cidade do Rio de Janeiro.
+   BR-RO.mp3  Rondônia — Rondônia abriga parte da histórica Estrada de Ferro Madeira-Mamoré, construída no início do século XX para facilitar o transporte de mercadorias na região amazônica.
+   BR-RR.mp3  Roraima — Roraima abriga o Monte Roraima, uma formação rochosa de topo plano localizada na região de fronteira entre Brasil, Venezuela e Guiana.
+   BR-SC.mp3  Santa Catarina — A capital Florianópolis está localizada principalmente na Ilha de Santa Catarina, que é ligada à parte continental por pontes.
+   BR-SE.mp3  Sergipe — Sergipe é o menor estado brasileiro em área territorial, mas possui uma diversidade de paisagens que inclui praias, rios, cânions e áreas de vegetação de Caatinga.
+   BR-SP.mp3  São Paulo — O estado de São Paulo concentra a maior população entre todas as unidades federativas brasileiras e sua capital é uma das maiores metrópoles da América Latina.
+   BR-TO.mp3  Tocantins — Tocantins é o estado mais jovem do Brasil e abriga o Jalapão, uma região conhecida por suas dunas, cachoeiras, rios de águas cristalinas e fervedouros.

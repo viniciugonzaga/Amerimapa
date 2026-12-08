@@ -1,0 +1,8 @@
+Pasta dos áudios do Mapa Digital.
+
+  mp3/0001.mp3 ... 0005.mp3   sons de acerto, erro, tempo, tente de novo e pulou
+  mp3/0100.mp3 em diante      narração de cada pergunta (mesma numeração do microSD do DFPlayer)
+  curiosidades/BR-BA.mp3      narração da curiosidade de cada país/estado (código iso)
+
+A lista completa (com o texto de cada pergunta e curiosidade) está em docs/AUDIOS_MAPA_DIGITAL.txt.
+Enquanto um arquivo não existir, o jogo avisa: "Áudio ainda em processamento, leia a legenda para resolver a pergunta."

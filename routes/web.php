@@ -36,6 +36,7 @@ Route::middleware('player.or.guest')->group(function () {
     Route::get('/atividades/{modo}', [PlayController::class, 'mode'])->name('activities.mode')->whereIn('modo', ['treino', 'competicao']);
     Route::get('/jogar', [PlayController::class, 'play'])->name('play');
     Route::get('/curiosidades', [PlayController::class, 'explore'])->name('explore');
+    Route::get('/mapa-digital', [PlayController::class, 'digitalHub'])->name('digital');
     Route::redirect('/explorar', '/curiosidades');
     Route::get('/partidas/{match}/resultado', [PlayController::class, 'result'])->name('match.result')->whereNumber('match');
 });

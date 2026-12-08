@@ -14,6 +14,20 @@ Cobre as **3 regiões e os 35 países das Américas** e o **Brasil detalhado: 5 
 
 O professor ainda tem o **Modo Sala de Aula** (competição projetada para a turma toda).
 
+### 🖥️ Mapa Digital (substitui o mapa físico)
+
+Como o mapa de madeira não ficou pronto, o jogo tem um **mapa jogável na web** com **todas as funções do físico**, usando a mesma API:
+antes de **qualquer** jogo a tela pergunta **"Em qual mapa você vai jogar?" — Mapa Digital ou Mapa Físico** (com o status do ESP32).
+
+- mapa clicável das Américas e dos 27 estados, com **zoom** (rodinha, pinça, botões), **arrastar** e **camadas** (Américas, Norte, Central, Caribe, Sul, Brasil);
+- **HUD**: pergunta x de y, pontos, sequência, tentativas (corações), cronômetro em anel, vez da equipe;
+- **Legenda da pergunta** + botão **Ouvir áudio**: toca o MP3 da pergunta; se ele ainda não existir, mostra *"Áudio ainda em processamento, leia a legenda para resolver a pergunta."*;
+- **LED virtual** (verde/amarelo/vermelho) e sons, exatamente como o `feedback.led` da API; a resposta certa pisca no mapa;
+- **equipes** na mesma tela (2 a 4), com placar e pódio — vários jogadores;
+- Treino, Competição, Sala de Aula e Curiosidades; central em **`/mapa-digital`**; respostas gravadas com `source = DIGITAL`.
+
+Guia completo (instalação, cada botão, áudios): **`docs/MAPA_DIGITAL.txt`** · lista dos MP3 a gravar: **`docs/AUDIOS_MAPA_DIGITAL.txt`**.
+
 **Banco oficial de perguntas:** as perguntas, respostas e curiosidades dos 35 países e 27 estados e os textos de cada modo vêm do documento **`docs/AMERIMAPA-Frases.docx`** (convertido em `database/seeders/data/banco_perguntas.php`).
 
 **Documentos do projeto (`docs/`):**
@@ -23,6 +37,8 @@ O professor ainda tem o **Modo Sala de Aula** (competição projetada para a tur
 | `docs/FLUXO_PROFESSOR.txt` | o mesmo para o professor (turmas, códigos, atividades, Sala de Aula, perguntas, relatórios, dispositivo, pinos) |
 | `docs/RELATORIO_TESTES.txt` | saída real dos testes: PHPUnit, `amerimapa:verificar` e o teste de terminal da API |
 | `docs/AMERIMAPA-Frases.docx` | banco oficial de perguntas, respostas, curiosidades e frases dos modos |
+| `docs/MAPA_DIGITAL.txt` | como instalar e como funciona o Mapa Digital (HUD, camadas, áudio, LED, equipes) |
+| `docs/AUDIOS_MAPA_DIGITAL.txt` | nome e texto de cada MP3 (perguntas, feedback, curiosidades) para `public/audio/` |
 Este repositório junta tudo em **um único projeto Laravel**:
 
 - a **API REST** do repositório do Matheus (`amerimapa-api`, Node/Express/Prisma) portada para Laravel, com **o mesmo contrato** (`/api/v1`, mesmos endpoints, mesmos códigos de erro, mesmos pinos do hardware) — o firmware do ESP32 não muda;
@@ -117,29 +133,29 @@ O simulador usa exatamente o mesmo serviço dos endpoints `POST /hardware/heartb
 php artisan amerimapa:verificar             # resumo
 php artisan amerimapa:verificar --detalhes  # mostra cada conferência
 ```
-58 conferências: as 3 regiões, os 35 países e os 27 estados (cada um na região certa, com capital, sigla e curiosidade oficial),
+63 conferências: as 3 regiões, os 35 países e os 27 estados (cada um na região certa, com capital, sigla e curiosidade oficial),
 os 62 pinos (únicos e no formato `5A:00`), as 169 perguntas (todas com resposta tocável no mapa físico, as 62 oficiais presentes),
 os modos, cadastro/código da turma, Treino, Competição (tempo, 2 tentativas, pontos, fase bloqueada), Curiosidades,
 hardware (batimento, toque solto, pino desconhecido, ligar partida, LED, mapa offline), **cada uma das 169 perguntas respondida
-pelo toque no pino certo**, progresso, conquistas e área do professor.
+pelo toque no pino certo**, o **mapa digital** (62 áreas clicáveis, 169 perguntas respondíveis clicando, partida com `source = DIGITAL`), progresso, conquistas e área do professor.
 
 **2. Testes automatizados (PHPUnit)** — banco SQLite em memória:
 ```bash
 php vendor/bin/phpunit
 ```
-22 testes / 864 verificações: pontuação, tentativas, dificuldade, todas as rotas da API por perfil (aluno, professor e o que cada um
+27 testes / 937 verificações: pontuação, tentativas, dificuldade, todas as rotas da API por perfil (aluno, professor e o que cada um
 **não** pode acessar), cadastro de aluno e de professor (API e tela, com código certo e errado), todas as opções do perfil
 (avatar, acessibilidade, senha, turma, excluir conta), as 62 áreas do mapa físico, o banco oficial inteiro, uma Competição
-respondida só pelo ESP32 e todas as telas do aluno e do professor.
+respondida só pelo ESP32, todas as telas do aluno e do professor e o **Mapa Digital** (escolha digital/físico em todo início, telas, central, respostas DIGITAL e áudios).
 
-**3. Teste de ponta a ponta pelo terminal (curl)** — com o servidor rodando, chama a API de verdade (152 conferências):
+**3. Teste de ponta a ponta pelo terminal (curl)** — com o servidor rodando, chama a API de verdade (162 conferências):
 ```bash
 php artisan migrate:fresh --seed
 php artisan serve
 # em outro terminal (no Windows use o Git Bash; precisa do jq: winget install jqlang.jq)
 bash tests/terminal/testar_api.sh http://127.0.0.1:8000
 ```
-Cobre saúde, conteúdo, cadastro/login, perfil, Treino, Competição, Curiosidades, progresso, conquistas, ESP32
+Cobre saúde, conteúdo, cadastro/login, perfil, Treino, Competição, mapa digital, Curiosidades, progresso, conquistas, ESP32
 (com uma Competição inteira respondida pelos pinos) e todo o CRUD do professor. A saída de uma execução real está em `docs/RELATORIO_TESTES.txt`.
 
 ---
